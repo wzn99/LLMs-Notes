@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>并行训练讲解：把 DP、TP、PP、CP、EP 一次讲明白</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f3f6fa;
+      --text: #17212b;
+      --muted: #5a6675;
+      --line: #d8e0ea;
+      --shadow: 0 18px 40px rgba(22, 33, 43, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", "JetBrains Mono", "Menlo", monospace;
+      --dp-1: #eef7df;
+      --dp-2: #cde59f;
+      --dp-3: #7dbb37;
+      --dp-4: #3d6e14;
+      --tp-1: #e8f4fe;
+      --tp-2: #9dcbf7;
+      --tp-3: #3484d8;
+      --tp-4: #144a84;
+      --pp-1: #e4f8f1;
+      --pp-2: #92dec3;
+      --pp-3: #24a87d;
+      --pp-4: #0f5e47;
+      --cp-1: #efeefe;
+      --cp-2: #b9b2f2;
+      --cp-3: #7669dd;
+      --cp-4: #3d3289;
+      --ep-1: #fff2df;
+      --ep-2: #f4bf67;
+      --ep-3: #cc8120;
+      --ep-4: #734310;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffffff 0, #eef4ff 35%, transparent 55%),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      line-height: 1.72;
+    }
+
+    .page {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 32px auto 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f2740 0%, #214d74 52%, #2d6b8f 100%);
+      color: #f8fbff;
+      border-radius: 28px;
+      padding: 34px 30px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -80px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.18), rgba(255,255,255,0));
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 14px 0 12px;
+      font-size: clamp(30px, 4.4vw, 48px);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      max-width: 860px;
+      margin: 0;
+      color: rgba(248, 251, 255, 0.9);
+      font-size: 17px;
+    }
+
+    .hero-grid,
+    .overview-grid,
+    .cards {
+      display: grid;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .mini-card,
+    .overview-card,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-card {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 18px;
+      box-shadow: none;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 32px 0 14px;
+      font-size: 24px;
+    }
+
+    .overview-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .overview-card {
+      padding: 20px;
+    }
+
+    .overview-card h3,
+    .card h2 {
+      margin: 0 0 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .cards {
+      grid-template-columns: 1fr;
+    }
+
+    .card {
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px;
+    }
+
+    .visual-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .scene {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gpu {
+      width: 78px;
+      min-height: 76px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .gpu .label {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .arrow {
+      font-size: 22px;
+      color: #748192;
+      font-weight: 700;
+    }
+
+    .caption {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sync-line {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+    }
+
+    .info-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .explain {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: #fffdf8;
+      border: 1px solid #eedfbe;
+    }
+
+    .explain h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .explain p {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .explain p:last-child {
+      margin-bottom: 0;
+    }
+
+    .param {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #111822;
+      color: #eff6ff;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      background: var(--panel);
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .summary-table th {
+      background: #eff4f9;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .summary-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #fffaf0 0%, #fffdf8 100%);
+      border: 1px solid #ead9b1;
+      color: #5f4b24;
+    }
+
+    .dp0 { background: var(--dp-1); border-color: #9bc35c; color: #254908; }
+    .dp1 { background: var(--dp-2); border-color: #7cad34; color: #234307; }
+    .dp2 { background: var(--dp-3); border-color: #53811a; color: #133101; }
+    .dp3 { background: var(--dp-4); border-color: #2a500b; color: #eff8de; }
+
+    .tp-a { background: var(--tp-1); border-color: #8dbef1; color: #133d69; }
+    .tp-b { background: var(--tp-2); border-color: #4a95e4; color: #123861; }
+    .tp-c { background: var(--tp-3); border-color: #2a73c2; color: #f4fbff; }
+    .tp-d { background: var(--tp-4); border-color: #0f3764; color: #eef7ff; }
+
+    .pp0 { background: var(--pp-1); border-color: #89dcbf; color: #0f4738; }
+    .pp1 { background: var(--pp-2); border-color: #46ba93; color: #0d4637; }
+    .pp2 { background: var(--pp-3); border-color: #1c8866; color: #effcf7; }
+    .pp3 { background: var(--pp-4); border-color: #0b4c39; color: #effcf7; }
+
+    .cp0 { background: var(--cp-1); border-color: #b8b1f1; color: #3a317b; }
+    .cp1 { background: var(--cp-2); border-color: #8f83eb; color: #352b73; }
+    .cp2 { background: var(--cp-3); border-color: #6053cc; color: #f7f5ff; }
+    .cp3 { background: var(--cp-4); border-color: #2a225f; color: #f4f2ff; }
+
+    .ep0 { background: var(--ep-1); border-color: #e1ae56; color: #653d0d; }
+    .ep1 { background: var(--ep-2); border-color: #d18f2f; color: #5d3707; }
+    .ep2 { background: var(--ep-3); border-color: #a86716; color: #fff7ea; }
+    .ep3 { background: var(--ep-4); border-color: #5a330a; color: #fff5e6; }
+
+    @media (max-width: 900px) {
+      .card-body {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100vw - 18px, 1180px);
+        margin: 12px auto 34px;
+      }
+
+      .hero {
+        padding: 24px 18px;
+        border-radius: 22px;
+      }
+
+      .card-head,
+      .card-body,
+      .overview-card {
+        padding: 18px;
+      }
+
+      .gpu {
+        width: 70px;
+        min-height: 70px;
+        font-size: 11px;
+      }
+
+      .summary-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="eyebrow">分布式训练入门图解</div>
+      <h1>DP、TP、PP、CP、EP 到底在“并”什么？</h1>
+      <p>如果你总觉得这些缩写都像黑话，这页就是给“还没完全懂”的人准备的。我们不只讲定义，还会讲每种并行到底切的是哪一部分、为什么能省显存、代价是什么、一般在什么场景下才会用它。</p>
+      <div class="hero-grid">
+        <div class="mini-card">
+          <strong>先记住一句</strong>
+          不同并行方式，本质上是在切不同的东西：数据、权重、层、序列、专家。
+        </div>
+        <div class="mini-card">
+          <strong>最常见组合</strong>
+          大模型训练里，经常是 TP + PP + DP 一起用，而不是只用一种。
+        </div>
+        <div class="mini-card">
+          <strong>判断顺序</strong>
+          先问“单卡能不能放下”，再问“卡之间怎么通信最划算”。
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">先建立一张脑图</h2>
+    <div class="overview-grid">
+      <div class="overview-card">
+        <h3>DP：切数据</h3>
+        <p class="muted">每张 GPU 都有完整模型，但处理不同样本。最后把梯度汇总。</p>
+      </div>
+      <div class="overview-card">
+        <h3>TP：切权重</h3>
+        <p class="muted">一层太大放不下，就把这一层的矩阵拆到多张卡上一起算。</p>
+      </div>
+      <div class="overview-card">
+        <h3>PP：切层</h3>
+        <p class="muted">模型前几层在 GPU 0，中间几层在 GPU 1，像流水线一样传递激活值。</p>
+      </div>
+      <div class="overview-card">
+        <h3>CP：切序列</h3>
+        <p class="muted">超长上下文时，把 token 位置段分给不同 GPU，分摊 attention 和 KV cache 压力。</p>
+      </div>
+      <div class="overview-card">
+        <h3>EP：切专家</h3>
+        <p class="muted">MoE 模型专用，把不同 expert 放在不同 GPU，让 router 分流 token。</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">逐个讲透</h2>
+    <div class="cards">
+      <article class="card">
+        <div class="card-head">
+          <div class="tag" style="background:var(--dp-1); color:#2b510b;">DP · 数据并行</div>
+          <h2>同一本教材复印 4 份，4 个同学分别做不同题目</h2>
+          <p class="lead">切的是<strong>训练数据</strong>。模型不切，完整复制到每张 GPU 上。</p>
+        </div>
+        <div class="card-body">
+          <div class="visual-box">
+            <div class="scene">
+              <div class="col"><div class="gpu dp0">完整模型<div class="label">batch A</div></div></div>
+              <div class="col"><div class="gpu dp1">完整模型<div class="label">batch B</div></div></div>
+              <div class="col"><div class="gpu dp2">完整模型<div class="label">batch C</div></div></div>
+              <div class="col"><div class="gpu dp3">完整模型<div class="label">batch D</div></div></div>
+            </div>
+            <div class="sync-line">每张卡先各算各的梯度，最后做 all-reduce 汇总</div>
+          </div>
+          <div>
+            <div class="info-grid">
+              <div class="info-box">
+                <h3>它到底怎么工作</h3>
+                <ul>
+                  <li>4 张卡都有一模一样的模型参数。</li>
+                  <li>每张卡拿到不同 mini-batch。</li>
+                  <li>前向和反向在各自卡上独立完成。</li>
+                  <li>反向结束后，把梯度同步平均，再一起更新参数。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>最关键的理解</h3>
+                <ul>
+                  <li>DP 解决的是“吞吐量不够”，不是“模型太大放不下”。</li>
+                  <li>因为每张卡都存完整模型，所以显存压力几乎没减。</li>
+                  <li>卡越多，理论上每步能处理更多样本。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>优点</h3>
+                <ul>
+                  <li>实现成熟，最常用。</li>
+                  <li>扩 batch 非常直接。</li>
+                  <li>对模型结构侵入小。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>代价</h3>
+                <ul>
+                  <li>梯度同步会产生通信开销。</li>
+                  <li>模型副本太多，显存利用率不高。</li>
+                  <li>单卡放不下模型时，光靠 DP 没用。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="explain">
+              <h3>给初学者的一句翻译</h3>
+              <p>如果你能把模型放进 1 张卡，只是嫌训练太慢，那最先想到的通常就是 DP。它像“多人并排刷题”，每个人题目不同，但手里的教材完全一样。</p>
+              <p>所以当有人说“我用了 8 卡训练”，不一定说明模型被切开了，也可能只是做了 8 份数据并行。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="tag" style="background:var(--tp-1); color:#15436f;">TP · 张量并行</div>
+          <h2>一张大桌子搬不动，就把桌面拆成几块一起搬</h2>
+          <p class="lead">切的是<strong>单层里的权重矩阵</strong>。一层太大时，把这一层分给多张 GPU 共同计算。</p>
+        </div>
+        <div class="card-body">
+          <div class="visual-box">
+            <div class="scene">
+              <div class="col"><div class="gpu tp-a">W 左 1/4<div class="label">GPU 0</div></div><div class="caption">层 L</div></div>
+              <div class="col"><div class="gpu tp-b">W 左 2/4<div class="label">GPU 1</div></div><div class="caption">层 L</div></div>
+              <div class="col"><div class="gpu tp-c">W 右 3/4<div class="label">GPU 2</div></div><div class="caption">层 L</div></div>
+              <div class="col"><div class="gpu tp-d">W 右 4/4<div class="label">GPU 3</div></div><div class="caption">层 L</div></div>
+            </div>
+            <div class="sync-line">每一层内部都要通信，把部分结果拼起来继续下一层</div>
+          </div>
+          <div>
+            <div class="info-grid">
+              <div class="info-box">
+                <h3>它到底切了什么</h3>
+                <ul>
+                  <li>比如某层线性层权重是一个超大矩阵。</li>
+                  <li>TP 会按列或按行把这个矩阵拆开。</li>
+                  <li>每张卡只存自己那部分权重，也只算自己那部分乘法。</li>
+                  <li>算完后再通信，得到完整输出。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>为什么能省显存</h3>
+                <ul>
+                  <li>因为原本一整层的参数，不再由单卡独自承担。</li>
+                  <li>如果 TP=4，单层参数和一部分激活压力可以近似分到 4 张卡。</li>
+                  <li>这通常是“单卡放不下模型”时的第一救命工具。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>优点</h3>
+                <ul>
+                  <li>直接降低单卡承受的层内参数规模。</li>
+                  <li>特别适合超宽层、超大 hidden size 的模型。</li>
+                  <li>同机多卡、NVLink 快的时候效果最好。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>代价</h3>
+                <ul>
+                  <li>几乎每层都要通信，通信频率很高。</li>
+                  <li>卡间带宽不够时，速度会明显掉。</li>
+                  <li>通常不适合跨很多普通网络节点乱拉很大 TP。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="explain">
+              <h3>初学者最容易混淆的点</h3>
+              <p>TP 不是“每张卡负责几层”，那是 PP。TP 是“同一层大家一起算”。所以它强调的是层内拆分，不是层间拆分。</p>
+              <p>判断口诀：如果一层本身就大得塞不下，优先想 TP；如果层可以塞下，但整串层加起来塞不下，再想 PP。</p>
+            </div>
+            <div class="param">tensor_model_parallel_size: 4</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="tag" style="background:var(--pp-1); color:#0f4e3d;">PP · 流水线并行</div>
+          <h2>像工厂流水线一样，前一道工序做完再交给下一站</h2>
+          <p class="lead">切的是<strong>模型层数</strong>。不同 GPU 负责不同深度区间的层。</p>
+        </div>
+        <div class="card-body">
+          <div class="visual-box">
+            <div class="scene">
+              <div class="col"><div class="gpu pp0">层 0-7<div class="label">GPU 0</div></div><div class="caption">stage 0</div></div>
+              <div class="arrow">→</div>
+              <div class="col"><div class="gpu pp1">层 8-15<div class="label">GPU 1</div></div><div class="caption">stage 1</div></div>
+              <div class="arrow">→</div>
+              <div class="col"><div class="gpu pp2">层 16-23<div class="label">GPU 2</div></div><div class="caption">stage 2</div></div>
+              <div class="arrow">→</div>
+              <div class="col"><div class="gpu pp3">层 24-31<div class="label">GPU 3</div></div><div class="caption">stage 3</div></div>
+            </div>
+            <div class="sync-line">传递的是激活值，不是每层都做大规模 all-reduce</div>
+          </div>
+          <div>
+            <div class="info-grid">
+              <div class="info-box">
+                <h3>它怎么工作</h3>
+                <ul>
+                  <li>把模型按层切成多个 stage。</li>
+                  <li>一个 micro-batch 先经过 stage 0，再传给 stage 1。</li>
+                  <li>后面多个 micro-batch 可以像流水线一样交错推进。</li>
+                  <li>每张卡只需要放自己负责的那些层。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>为什么能省显存</h3>
+                <ul>
+                  <li>因为单卡不需要放完整模型，只放一段层。</li>
+                  <li>如果总层数平均分成 4 段，参数显存大致被分摊到 4 张卡。</li>
+                  <li>因此它对“模型很深”尤其有效。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>优点</h3>
+                <ul>
+                  <li>跨节点更友好，通信通常发生在 stage 交界处。</li>
+                  <li>相比 TP，不需要每一层都频繁拼接。</li>
+                  <li>模型越深，越容易切得自然。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>代价</h3>
+                <ul>
+                  <li>会有 pipeline bubble，也就是有些卡在等。</li>
+                  <li>stage 划分不均会造成某一站过慢，拖累全局。</li>
+                  <li>需要足够多 micro-batch 才能把流水线填满。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="explain">
+              <h3>为什么大家总说“TP 不够再加 PP”</h3>
+              <p>因为 TP 更像“几张卡合力搬一层”，对单层超大问题最直接；PP 更像“把整条模型拆路段”，适合整体模型太长、总参数太多的情况。</p>
+              <p>很多大模型训练实际上两者一起上：层内太宽靠 TP，整体太深靠 PP，再在这些副本外面套一层 DP 扩吞吐。</p>
+            </div>
+            <div class="param">pipeline_model_parallel_size: 4</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="tag" style="background:var(--cp-1); color:#3e347f;">CP · 上下文 / 序列并行</div>
+          <h2>一篇 128K 的超长文章，4 个人每人先盯自己那一段</h2>
+          <p class="lead">切的是<strong>序列长度维度</strong>。重点是分摊超长上下文带来的 attention 与 KV cache 压力。</p>
+        </div>
+        <div class="card-body">
+          <div class="visual-box">
+            <div class="scene">
+              <div class="col"><div class="gpu cp0">tokens<div class="label">0-32K</div></div></div>
+              <div class="col"><div class="gpu cp1">tokens<div class="label">32K-64K</div></div></div>
+              <div class="col"><div class="gpu cp2">tokens<div class="label">64K-96K</div></div></div>
+              <div class="col"><div class="gpu cp3">tokens<div class="label">96K-128K</div></div></div>
+            </div>
+            <div class="sync-line">注意：虽然各自先处理一段，但 attention 仍需要跨段交换信息</div>
+          </div>
+          <div>
+            <div class="info-grid">
+              <div class="info-box">
+                <h3>它解决什么问题</h3>
+                <ul>
+                  <li>上下文特别长时，attention 和 KV cache 会非常吃显存。</li>
+                  <li>不是模型参数太大，而是“序列太长”。</li>
+                  <li>CP 就是把这一长串 token 拆开让多卡共同承受。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>为什么不能简单理解成“互不干扰”</h3>
+                <ul>
+                  <li>因为 attention 天生要看别的位置。</li>
+                  <li>一个 token 可能要关注另一个 GPU 上的 token。</li>
+                  <li>所以在注意力计算阶段，仍然要做跨卡通信。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>优点</h3>
+                <ul>
+                  <li>超长上下文时很有价值。</li>
+                  <li>可以把 KV cache 和一部分激活显存压力分摊出去。</li>
+                  <li>是做 64K、128K、甚至更长上下文时的重要工具。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>代价</h3>
+                <ul>
+                  <li>attention 通信复杂度上升。</li>
+                  <li>短上下文时未必值得开。</li>
+                  <li>实现一般比 DP/TP/PP 更专门化。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="explain">
+              <h3>一句话判断该不该想到 CP</h3>
+              <p>如果你发现“模型参数其实放得下，但一开到超长序列就爆显存”，这时首先怀疑的不是 PP，而往往是序列长度维度的问题，CP 才是更对症的办法。</p>
+            </div>
+            <div class="param">context_parallel_size: 4</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="tag" style="background:var(--ep-1); color:#6a410d;">EP · 专家并行（MoE）</div>
+          <h2>餐厅里有很多厨师，每个厨师只做自己擅长的菜</h2>
+          <p class="lead">切的是<strong>MoE 里的 experts</strong>。普通 dense 模型通常不需要这一层并行。</p>
+        </div>
+        <div class="card-body">
+          <div class="visual-box">
+            <div class="scene">
+              <div class="col"><div class="gpu ep0">Expert 0<div class="label">GPU 0</div></div></div>
+              <div class="col"><div class="gpu ep1">Expert 1<div class="label">GPU 1</div></div></div>
+              <div class="col"><div class="gpu ep2">Expert 2<div class="label">GPU 2</div></div></div>
+              <div class="col"><div class="gpu ep3">Expert 3<div class="label">GPU 3</div></div></div>
+            </div>
+            <div class="sync-line">Router 按 token 把请求分发到对应 expert，常见通信是 all-to-all</div>
+          </div>
+          <div>
+            <div class="info-grid">
+              <div class="info-box">
+                <h3>它怎么工作</h3>
+                <ul>
+                  <li>MoE 层不是一个 FFN，而是多个 expert。</li>
+                  <li>router 先决定每个 token 该去哪些 expert。</li>
+                  <li>不同 expert 可以分散到不同 GPU 上。</li>
+                  <li>token 被送过去算完，再收回来继续主干网络。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>为什么它特殊</h3>
+                <ul>
+                  <li>EP 不是通用并行，而是 MoE 专用。</li>
+                  <li>它切的不是层，也不是矩阵，而是 expert 集合。</li>
+                  <li>所以你只有在模型里真有 experts 时才需要考虑它。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>优点</h3>
+                <ul>
+                  <li>能把大量 expert 参数分散到更多卡上。</li>
+                  <li>适合参数规模很大的稀疏模型。</li>
+                  <li>和 router 配合后，单 token 不必激活所有 expert。</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>代价</h3>
+                <ul>
+                  <li>token 分发和回收会带来 all-to-all 通信。</li>
+                  <li>不同 expert 负载不均会造成热点和拥塞。</li>
+                  <li>工程复杂度高于 dense 模型训练。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="explain">
+              <h3>顺手再解释一个常见缩写：ETP</h3>
+              <p>如果单个 expert 自己又很大，那还可以在 expert 内部再继续做 TP，这就叫 expert tensor parallel，也就是 ETP。你可以把它理解成“先把厨师分到不同厨房，再让每个厨房内多人协作做同一道菜”。</p>
+            </div>
+            <div class="explain">
+              <h3>这部分最容易误解：EP=2 时，普通层会不会也被分到两张卡？</h3>
+              <p>通常不会。<strong>EP 只在 MoE 层真正生效</strong>，也就是只有 experts 会按 EP 维度被拆开。普通 dense 层没有 expert 这个结构，所以不会因为你设置了 <code>EP=2</code> 就自动被切成两半。</p>
+              <p>这意味着，如果一个模型结构是 <code>Dense - Dense - MoE - Dense</code>，那么到了 MoE 层，expert 会分布到两张卡；但在前后的普通层里，这两张卡往往还是各自放着一份相同的普通层副本，继续做相同或镜像的 dense 计算，而不是一张算左半、一张算右半。</p>
+              <p>所以第二张卡在非 MoE 阶段通常不是“彻底空闲”，而是没有在做 EP 式的独立分工。真正按 EP 分工，发生在 token 被 router 分配到不同 experts 的那一段。</p>
+            </div>
+            <div class="explain">
+              <h3>那为什么总 GPU 数还常写成各维度的乘积？</h3>
+              <p>因为这个乘积描述的是<strong>整个训练系统的进程网格</strong>，不是说每一层都同时完整地使用了所有并行方式。比如写成 <code>GPU 总数 = DP × TP × PP × CP × EP</code>，意思是系统把所有 GPU 组织成这些维度的组合坐标。</p>
+              <p>真正运行时，不同层只会使用和自己相关的维度：普通 dense 层主要使用 DP、TP、PP、CP；到了 MoE 层，才会额外启用 EP 这一维去分散 experts。也就是说，<strong>EP 会出现在总卡数公式里，但不会作用到模型的全部层</strong>。</p>
+            </div>
+            <div class="param">expert_model_parallel_size: 4   # EP
+expert_tensor_parallel_size: 2  # ETP</div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <h2 class="section-title">最后用一张表收尾</h2>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>缩写</th>
+          <th>切的对象</th>
+          <th>主要解决</th>
+          <th>最常见代价</th>
+          <th>一句话记忆</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DP</strong></td>
+          <td>数据 batch</td>
+          <td>扩吞吐</td>
+          <td>梯度同步</td>
+          <td>模型不切，样本分开算</td>
+        </tr>
+        <tr>
+          <td><strong>TP</strong></td>
+          <td>层内权重矩阵</td>
+          <td>单层太大</td>
+          <td>每层频繁通信</td>
+          <td>一层拆开大家一起算</td>
+        </tr>
+        <tr>
+          <td><strong>PP</strong></td>
+          <td>模型层数</td>
+          <td>整模太深太大</td>
+          <td>流水线空泡</td>
+          <td>前几层给你，后几层给我</td>
+        </tr>
+        <tr>
+          <td><strong>CP</strong></td>
+          <td>序列长度</td>
+          <td>超长上下文</td>
+          <td>attention 跨段通信</td>
+          <td>长文章分段读，但还要互相参考</td>
+        </tr>
+        <tr>
+          <td><strong>EP</strong></td>
+          <td>MoE experts</td>
+          <td>稀疏专家模型扩展</td>
+          <td>token all-to-all</td>
+          <td>只切专家层，不切普通 dense 层</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-note">
+      <strong>实战里的常见思路：</strong>先看单卡能不能放下模型。放不下时先考虑 TP 或 PP；放得下但训练太慢，再加 DP；上下文太长爆显存，再考虑 CP；如果是 MoE，再把 EP 单独纳入设计。记住：EP 出现在总卡数公式里，是因为系统要为专家层预留这条并行维度，不代表普通层也会按 EP 被切开。
+    </div>
+  </div>
+</body>
+</html>

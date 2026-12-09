@@ -1,0 +1,727 @@
+# LLMs-Notes
+
+大语言模型（LLM）核心知识、训练技术、推理架构与算法基础整理。
+
+## 目录概览
+
+| 模块 | 说明 | 笔记数 |
+| --- | --- | ---: |
+| [2.1 Architecture](#21-architecture) | 模型结构、Attention、归一化、位置编码、MoE | 13 |
+| [2.2 Training](#22-training) | RL（DPO/PPO/GRPO/DAPO/GSPO/CISPO）、KL 散度、PEFT、VeRL、Scaling Law | 29 |
+| [2.3 Common Models](#23-common-models) | GPT、Llama、Qwen、DeepSeek、Kimi、MiniMax 等主流模型演进 | 12 |
+| [2.4 Infra](#24-infra) | 分布式并行（DP/TP/PP/DeepSpeed）、FlashAttention、vLLM、显存与混合精度 | 8 |
+| [2 LLM_Inbox](#2-llm_inbox) | 面试总结、测评、数学基础、Python、课程笔记、LeetCode | 503 |
+
+---
+
+## 2.1 Architecture
+
+- [Add & Norm](2.1%20Architecture/Add%20%26%20Norm.md)
+- [Attention 在多轮对话中的局限性](2.1%20Architecture/Attention%20%E5%9C%A8%E5%A4%9A%E8%BD%AE%E5%AF%B9%E8%AF%9D%E4%B8%AD%E7%9A%84%E5%B1%80%E9%99%90%E6%80%A7.md)
+- [Attention 的数学本质](2.1%20Architecture/Attention%20%E7%9A%84%E6%95%B0%E5%AD%A6%E6%9C%AC%E8%B4%A8.md)
+- [Attention为什么要进行 scaled ？](2.1%20Architecture/Attention%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E8%BF%9B%E8%A1%8C%20scaled%20%EF%BC%9F.md)
+- [CNN vs RNN vs Self-Attention](2.1%20Architecture/CNN%20vs%20RNN%20vs%20Self-Attention.md)
+- [MOE、DeepSeekMoE](2.1%20Architecture/MOE%E3%80%81DeepSeekMoE.md)
+- [MQA、GQA、MLA](2.1%20Architecture/MQA%E3%80%81GQA%E3%80%81MLA.md)
+- [Transformer](2.1%20Architecture/Transformer.md)
+- [为什么LLM都用Decoder-only](2.1%20Architecture/%E4%B8%BA%E4%BB%80%E4%B9%88LLM%E9%83%BD%E7%94%A8Decoder-only.md)
+- [激活函数](2.1%20Architecture/%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.md)
+
+### 位置编码
+
+- [1_Transformer位置编码](2.1%20Architecture/%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81/1_Transformer%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81.md)
+- [2_RoPE](2.1%20Architecture/%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81/2_RoPE.md)
+- [3_长度外推](2.1%20Architecture/%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81/3_%E9%95%BF%E5%BA%A6%E5%A4%96%E6%8E%A8.md)
+
+## 2.2 Training
+
+- [concise vs base 思考过程对比](2.2%20Training/concise%20vs%20base%20%E6%80%9D%E8%80%83%E8%BF%87%E7%A8%8B%E5%AF%B9%E6%AF%94.md)
+- [kverl 训练脚本解读](2.2%20Training/kverl%20%E8%AE%AD%E7%BB%83%E8%84%9A%E6%9C%AC%E8%A7%A3%E8%AF%BB.md)
+- [kverl奖励函数设计](2.2%20Training/kverl%E5%A5%96%E5%8A%B1%E5%87%BD%E6%95%B0%E8%AE%BE%E8%AE%A1.md)
+- [MFU & GPU 负载调度率](2.2%20Training/MFU%20%26%20GPU%20%E8%B4%9F%E8%BD%BD%E8%B0%83%E5%BA%A6%E7%8E%87.md)
+- [RL公式](2.2%20Training/RL%E5%85%AC%E5%BC%8F.md)
+- [RL训练需要关注的指标](2.2%20Training/RL%E8%AE%AD%E7%BB%83%E9%9C%80%E8%A6%81%E5%85%B3%E6%B3%A8%E7%9A%84%E6%8C%87%E6%A0%87.md)
+- [scaling law 当前主流认识](2.2%20Training/scaling%20law%20%E5%BD%93%E5%89%8D%E4%B8%BB%E6%B5%81%E8%AE%A4%E8%AF%86.md)
+- [verl 中的各种 batch size](2.2%20Training/verl%20%E4%B8%AD%E7%9A%84%E5%90%84%E7%A7%8D%20batch%20size.md)
+- [VeRL中各项配置的含义](2.2%20Training/VeRL%E4%B8%AD%E5%90%84%E9%A1%B9%E9%85%8D%E7%BD%AE%E7%9A%84%E5%90%AB%E4%B9%89.md)
+- [各种batchsize、RL中各种model的含义](2.2%20Training/%E5%90%84%E7%A7%8Dbatchsize%E3%80%81RL%E4%B8%AD%E5%90%84%E7%A7%8Dmodel%E7%9A%84%E5%90%AB%E4%B9%89.md)
+- [怎么设置batchsize](2.2%20Training/%E6%80%8E%E4%B9%88%E8%AE%BE%E7%BD%AEbatchsize.md)
+- [长文评测](2.2%20Training/%E9%95%BF%E6%96%87%E8%AF%84%E6%B5%8B.md)
+
+### KL 散度
+
+- [FKL、RKL、JSD](2.2%20Training/KL%20%E6%95%A3%E5%BA%A6/FKL%E3%80%81RKL%E3%80%81JSD.md)
+- [KL 估计分析](2.2%20Training/KL%20%E6%95%A3%E5%BA%A6/KL%20%E4%BC%B0%E8%AE%A1%E5%88%86%E6%9E%90.md)
+- [KL 散度完整讲解](2.2%20Training/KL%20%E6%95%A3%E5%BA%A6/KL%20%E6%95%A3%E5%BA%A6%E5%AE%8C%E6%95%B4%E8%AE%B2%E8%A7%A3.md)
+- [KL散度](2.2%20Training/KL%20%E6%95%A3%E5%BA%A6/KL%E6%95%A3%E5%BA%A6.md)
+- [一张表串讲LLM-RL中KL散度正则的正确与错误用法](2.2%20Training/KL%20%E6%95%A3%E5%BA%A6/%E4%B8%80%E5%BC%A0%E8%A1%A8%E4%B8%B2%E8%AE%B2LLM-RL%E4%B8%ADKL%E6%95%A3%E5%BA%A6%E6%AD%A3%E5%88%99%E7%9A%84%E6%AD%A3%E7%A1%AE%E4%B8%8E%E9%94%99%E8%AF%AF%E7%94%A8%E6%B3%95.md)
+
+### PEFT
+
+- [LoRA](2.2%20Training/PEFT/LoRA.md)
+- [各种Tuning](2.2%20Training/PEFT/%E5%90%84%E7%A7%8DTuning.md)
+
+### RL
+
+- [1 DPO](2.2%20Training/RL/1%20DPO.md)
+- [1.1 Direct Preference Optimization：Your Language Model is Secretly a Reward Model](2.2%20Training/RL/1.1%20Direct%20Preference%20Optimization%EF%BC%9AYour%20Language%20Model%20is%20Secretly%20a%20Reward%20Model.md)
+- [1.2 KTO](2.2%20Training/RL/1.2%20KTO.md)
+- [2 PPO](2.2%20Training/RL/2%20PPO.md)
+- [2.1 PPO具体实现](2.2%20Training/RL/2.1%20PPO%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0.md)
+- [3 GRPO](2.2%20Training/RL/3%20GRPO.md)
+- [3.1 GRPO vs List-wise DPO](2.2%20Training/RL/3.1%20GRPO%20vs%20List-wise%20DPO.md)
+- [4 DAPO](2.2%20Training/RL/4%20DAPO.md)
+- [5 GSPO](2.2%20Training/RL/5%20GSPO.md)
+- [6 CISPO](2.2%20Training/RL/6%20CISPO.md)
+
+## 2.3 Common Models
+
+- [1 GPT系列](2.3%20Common%20Models/1%20GPT%E7%B3%BB%E5%88%97.md)
+- [2 Llama系列](2.3%20Common%20Models/2%20Llama%E7%B3%BB%E5%88%97.md)
+- [3 Qwen系列](2.3%20Common%20Models/3%20Qwen%E7%B3%BB%E5%88%97.md)
+- [4 DeepSeek 系列](2.3%20Common%20Models/4%20DeepSeek%20%E7%B3%BB%E5%88%97.md)
+- [4.1 DeepSeek-V3、MTP](2.3%20Common%20Models/4.1%20DeepSeek-V3%E3%80%81MTP.md)
+- [4.2 DeepSeek Sparse Attention](2.3%20Common%20Models/4.2%20DeepSeek%20Sparse%20Attention.md)
+- [4.2 mhc](2.3%20Common%20Models/4.2%20mhc.md)
+- [4.3 Engram](2.3%20Common%20Models/4.3%20Engram.md)
+- [5 Skywork Open Reasoner 1 Technical Report](2.3%20Common%20Models/5%20Skywork%20Open%20Reasoner%201%20Technical%20Report.md)
+- [6 Kimi K2：Open Agentic Intelligence](2.3%20Common%20Models/6%20Kimi%20K2%EF%BC%9AOpen%20Agentic%20Intelligence.md)
+- [7 LongCat-Flash Technical Report](2.3%20Common%20Models/7%20LongCat-Flash%20Technical%20Report.md)
+- [8 与什么对齐？在MiniMax M2中重新思考Agent泛化](2.3%20Common%20Models/8%20%E4%B8%8E%E4%BB%80%E4%B9%88%E5%AF%B9%E9%BD%90%EF%BC%9F%E5%9C%A8MiniMax%20M2%E4%B8%AD%E9%87%8D%E6%96%B0%E6%80%9D%E8%80%83Agent%E6%B3%9B%E5%8C%96.md)
+
+## 2.4 Infra
+
+- [DP、DDP、TP、PP、MP](2.4%20Infra/DP%E3%80%81DDP%E3%80%81TP%E3%80%81PP%E3%80%81MP.md)
+- [FlashAttention](2.4%20Infra/FlashAttention.md)
+- [PageAttention - vllm](2.4%20Infra/PageAttention%20-%20vllm.md)
+- [parallel_explainer](2.4%20Infra/parallel_explainer.html)
+- [为什么vllm不需要padding](2.4%20Infra/%E4%B8%BA%E4%BB%80%E4%B9%88vllm%E4%B8%8D%E9%9C%80%E8%A6%81padding.md)
+- [分布式训练（DP、DDP、DeepSpeed）](2.4%20Infra/%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%EF%BC%88DP%E3%80%81DDP%E3%80%81DeepSpeed%EF%BC%89.md)
+- [推理结果不确定性的来源](2.4%20Infra/%E6%8E%A8%E7%90%86%E7%BB%93%E6%9E%9C%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7%E7%9A%84%E6%9D%A5%E6%BA%90.md)
+- [混合精度训练](2.4%20Infra/%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E8%AE%AD%E7%BB%83.md)
+- [训练显存占用计算](2.4%20Infra/%E8%AE%AD%E7%BB%83%E6%98%BE%E5%AD%98%E5%8D%A0%E7%94%A8%E8%AE%A1%E7%AE%97.md)
+
+## 2 LLM_Inbox
+
+- [LLM 测评方法](2%20LLM_Inbox/LLM%20%E6%B5%8B%E8%AF%84%E6%96%B9%E6%B3%95.md)
+- [My Bitter Lessons](2%20LLM_Inbox/My%20Bitter%20Lessons.md)
+- [实习面试总结](2%20LLM_Inbox/%E5%AE%9E%E4%B9%A0%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93.md)
+- [常用的聚类算法](2%20LLM_Inbox/%E5%B8%B8%E7%94%A8%E7%9A%84%E8%81%9A%E7%B1%BB%E7%AE%97%E6%B3%95.md)
+- [怎么评测LLM输出的多样性](2%20LLM_Inbox/%E6%80%8E%E4%B9%88%E8%AF%84%E6%B5%8BLLM%E8%BE%93%E5%87%BA%E7%9A%84%E5%A4%9A%E6%A0%B7%E6%80%A7.md)
+
+### 数学
+
+- [LLM领域常用的数学公式](2%20LLM_Inbox/%E6%95%B0%E5%AD%A6/LLM%E9%A2%86%E5%9F%9F%E5%B8%B8%E7%94%A8%E7%9A%84%E6%95%B0%E5%AD%A6%E5%85%AC%E5%BC%8F.md)
+- [矩阵求导](2%20LLM_Inbox/%E6%95%B0%E5%AD%A6/%E7%9F%A9%E9%98%B5%E6%B1%82%E5%AF%BC.md)
+- [线性代数的本质](2%20LLM_Inbox/%E6%95%B0%E5%AD%A6/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9A%84%E6%9C%AC%E8%B4%A8.md)
+- [线性回归（LR） 求解推导](2%20LLM_Inbox/%E6%95%B0%E5%AD%A6/%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%EF%BC%88LR%EF%BC%89%20%E6%B1%82%E8%A7%A3%E6%8E%A8%E5%AF%BC.md)
+
+### Python
+
+- [eval()函数](2%20LLM_Inbox/Python/eval%28%29%E5%87%BD%E6%95%B0.md)
+- [f-string](2%20LLM_Inbox/Python/f-string.md)
+- [import](2%20LLM_Inbox/Python/import.md)
+- [pairwise()](2%20LLM_Inbox/Python/pairwise%28%29.md)
+- [Python](2%20LLM_Inbox/Python/Python.md)
+- [Python的慢和原因](2%20LLM_Inbox/Python/Python%E7%9A%84%E6%85%A2%E5%92%8C%E5%8E%9F%E5%9B%A0.md)
+- [start符号的作用](2%20LLM_Inbox/Python/start%E7%AC%A6%E5%8F%B7%E7%9A%84%E4%BD%9C%E7%94%A8.md)
+- [不可变对象](2%20LLM_Inbox/Python/%E4%B8%8D%E5%8F%AF%E5%8F%98%E5%AF%B9%E8%B1%A1.md)
+- [关键字in](2%20LLM_Inbox/Python/%E5%85%B3%E9%94%AE%E5%AD%97in.md)
+- [基本语法](2%20LLM_Inbox/Python/%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95.md)
+- [容器（组合数据类型）](2%20LLM_Inbox/Python/%E5%AE%B9%E5%99%A8%EF%BC%88%E7%BB%84%E5%90%88%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%89.md)
+- [异常处理](2%20LLM_Inbox/Python/%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86.md)
+- [打印](2%20LLM_Inbox/Python/%E6%89%93%E5%8D%B0.md)
+- [正则表达式（re模块）](2%20LLM_Inbox/Python/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%EF%BC%88re%E6%A8%A1%E5%9D%97%EF%BC%89.md)
+- [编码规范](2%20LLM_Inbox/Python/%E7%BC%96%E7%A0%81%E8%A7%84%E8%8C%83.md)
+- [装饰器](2%20LLM_Inbox/Python/%E8%A3%85%E9%A5%B0%E5%99%A8.md)
+- [计时（time模块）](2%20LLM_Inbox/Python/%E8%AE%A1%E6%97%B6%EF%BC%88time%E6%A8%A1%E5%9D%97%EF%BC%89.md)
+- [读写文件](2%20LLM_Inbox/Python/%E8%AF%BB%E5%86%99%E6%96%87%E4%BB%B6.md)
+- [魔法方法](2%20LLM_Inbox/Python/%E9%AD%94%E6%B3%95%E6%96%B9%E6%B3%95.md)
+
+### 课程
+
+<details>
+<summary>0_李宏毅机器学习课程（10 篇）</summary>
+
+- [1_Optimizer](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/1_Optimizer.md)
+- [2_Classifier From Generative to DL](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/2_Classifier%20From%20Generative%20to%20DL.md)
+- [3_Training Method Framework](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/3_Training%20Method%20Framework.md)
+- [4_CNN](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/4_CNN.md)
+- [5.1_Word Embedding](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.1_Word%20Embedding.md)
+- [5.2_Self-Attention](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.2_Self-Attention.md)
+- [5.3_RNN](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.3_RNN.md)
+- [5.4_GNN](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.4_GNN.md)
+- [6_Transformer](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/6_Transformer.md)
+- [7_BERT](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/7_BERT.md)
+
+</details>
+
+<details>
+<summary>CS336-Language Modeling from Scratch（4 篇）</summary>
+
+- [1 - Overview, tokenization](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/1%20-%20Overview%2C%20tokenization.md)
+- [2 - Pytorch, Resource Accounting](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%20-%20Pytorch%2C%20Resource%20Accounting.md)
+- [2补充 - backwards的Flops计算](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%E8%A1%A5%E5%85%85%20-%20backwards%E7%9A%84Flops%E8%AE%A1%E7%AE%97.md)
+- [3 - Architectures, hyperparameters](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/3%20-%20Architectures%2C%20hyperparameters.md)
+
+</details>
+
+<details>
+<summary>统计学习方法（10 篇）</summary>
+
+- [第1章 监督学习](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC1%E7%AB%A0%20%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0.md)
+- [第2章 感知机](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC2%E7%AB%A0%20%E6%84%9F%E7%9F%A5%E6%9C%BA.md)
+- [第3章 k近邻法](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC3%E7%AB%A0%20k%E8%BF%91%E9%82%BB%E6%B3%95.md)
+- [第4章 朴素贝叶斯法](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC4%E7%AB%A0%20%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF%E6%B3%95.md)
+- [第5章 决策树](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC5%E7%AB%A0%20%E5%86%B3%E7%AD%96%E6%A0%91.md)
+- [第6章 逻辑斯谛回归与最大熵模型](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC6%E7%AB%A0%20%E9%80%BB%E8%BE%91%E6%96%AF%E8%B0%9B%E5%9B%9E%E5%BD%92%E4%B8%8E%E6%9C%80%E5%A4%A7%E7%86%B5%E6%A8%A1%E5%9E%8B.md)
+- [第7章 支持向量机](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC7%E7%AB%A0%20%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.md)
+- [第8章 提升方法](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC8%E7%AB%A0%20%E6%8F%90%E5%8D%87%E6%96%B9%E6%B3%95.md)
+- [第9章 EM算法及其推广](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC9%E7%AB%A0%20EM%E7%AE%97%E6%B3%95%E5%8F%8A%E5%85%B6%E6%8E%A8%E5%B9%BF.md)
+- [第10章 隐马尔可夫模型](2%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC10%E7%AB%A0%20%E9%9A%90%E9%A9%AC%E5%B0%94%E5%8F%AF%E5%A4%AB%E6%A8%A1%E5%9E%8B.md)
+
+</details>
+
+### LeetCode（共 451 篇）
+
+- [LeetCode 热题 100](2%20LLM_Inbox/LeetCode/LeetCode%20%E7%83%AD%E9%A2%98%20100.md)
+- [LeetCode](2%20LLM_Inbox/LeetCode/LeetCode.md)
+- [剑指Offer2 补充题目](2%20LLM_Inbox/LeetCode/%E5%89%91%E6%8C%87Offer2%20%E8%A1%A5%E5%85%85%E9%A2%98%E7%9B%AE.md)
+- [面试经典 150 题](2%20LLM_Inbox/LeetCode/%E9%9D%A2%E8%AF%95%E7%BB%8F%E5%85%B8%20150%20%E9%A2%98.md)
+
+<details>
+<summary>二叉树（66 篇）</summary>
+
+- [94. 二叉树的中序遍历 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/94.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [100. 相同的树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/100.%20%E7%9B%B8%E5%90%8C%E7%9A%84%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [101. 对称二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/101.%20%E5%AF%B9%E7%A7%B0%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [103. 二叉树的锯齿形层序遍历 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/103.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E9%94%AF%E9%BD%BF%E5%BD%A2%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [110. 平衡二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/110.%20%E5%B9%B3%E8%A1%A1%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [144. 二叉树的前序遍历](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/144.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%89%8D%E5%BA%8F%E9%81%8D%E5%8E%86.md)
+- [145. 二叉树的后序遍历](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/145.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%90%8E%E5%BA%8F%E9%81%8D%E5%8E%86.md)
+- [222. 完全二叉树的节点个数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/222.%20%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%8A%82%E7%82%B9%E4%B8%AA%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [226. 翻转二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/226.%20%E7%BF%BB%E8%BD%AC%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [236. 二叉树的最近公共祖先 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/236.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [331. 验证二叉树的前序序列化 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/331.%20%E9%AA%8C%E8%AF%81%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%89%8D%E5%BA%8F%E5%BA%8F%E5%88%97%E5%8C%96%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [404. 左叶子之和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/404.%20%E5%B7%A6%E5%8F%B6%E5%AD%90%E4%B9%8B%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [513. 找树左下角的值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/513.%20%E6%89%BE%E6%A0%91%E5%B7%A6%E4%B8%8B%E8%A7%92%E7%9A%84%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [589. N 叉树的前序遍历](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/589.%20N%20%E5%8F%89%E6%A0%91%E7%9A%84%E5%89%8D%E5%BA%8F%E9%81%8D%E5%8E%86.md)
+- [590. N 叉树的后序遍历](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/590.%20N%20%E5%8F%89%E6%A0%91%E7%9A%84%E5%90%8E%E5%BA%8F%E9%81%8D%E5%8E%86.md)
+- [653. 两数之和 IV - 输入二叉搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/653.%20%E4%B8%A4%E6%95%B0%E4%B9%8B%E5%92%8C%20IV%20-%20%E8%BE%93%E5%85%A5%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [814. 二叉树剪枝 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/814.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E5%89%AA%E6%9E%9D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [897. 递增顺序搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/897.%20%E9%80%92%E5%A2%9E%E9%A1%BA%E5%BA%8F%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 053. 二叉搜索树中的中序后继 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/LCR%20053.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E4%B8%AD%E5%BA%8F%E5%90%8E%E7%BB%A7%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91.md)
+- [怎么写递归——递归三要素](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%80%8E%E4%B9%88%E5%86%99%E9%80%92%E5%BD%92%E2%80%94%E2%80%94%E9%80%92%E5%BD%92%E4%B8%89%E8%A6%81%E7%B4%A0.md)
+- [标记法：二叉树的统一迭代法](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%A0%87%E8%AE%B0%E6%B3%95%EF%BC%9A%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E7%BB%9F%E4%B8%80%E8%BF%AD%E4%BB%A3%E6%B3%95.md)
+- [114. 二叉树展开为链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/114.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E5%B1%95%E5%BC%80%E4%B8%BA%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/114.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E5%B1%95%E5%BC%80%E4%B8%BA%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [124. 二叉树中的最大路径和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/124.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E4%B8%AD%E7%9A%84%E6%9C%80%E5%A4%A7%E8%B7%AF%E5%BE%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/124.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E4%B8%AD%E7%9A%84%E6%9C%80%E5%A4%A7%E8%B7%AF%E5%BE%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [543. 二叉树的直径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/543.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E7%9B%B4%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/543.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E7%9B%B4%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [919. 完全二叉树插入器 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/919.%20%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E6%8F%92%E5%85%A5%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/919.%20%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E6%8F%92%E5%85%A5%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 143. 子结构判断 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/LCR%20143.%20%E5%AD%90%E7%BB%93%E6%9E%84%E5%88%A4%E6%96%AD%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/LCR%20143.%20%E5%AD%90%E7%BB%93%E6%9E%84%E5%88%A4%E6%96%AD%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [98. 验证二叉搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/98.%20%E9%AA%8C%E8%AF%81%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [108. 将有序数组转换为二叉搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/108.%20%E5%B0%86%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E8%BD%AC%E6%8D%A2%E4%B8%BA%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [173. 二叉搜索树迭代器 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/173.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E8%BF%AD%E4%BB%A3%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [230. 二叉搜索树中第 K 小的元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/230.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%AC%AC%20K%20%E5%B0%8F%E7%9A%84%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [450. 删除二叉搜索树中的节点 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/450.%20%E5%88%A0%E9%99%A4%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E8%8A%82%E7%82%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [501. 二叉搜索树中的众数 - 力扣（LeetCode） 2](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/501.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E4%BC%97%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%202.md)
+- [二叉搜索树] [501. 二叉搜索树中的众数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/501.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E4%BC%97%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [530. 二叉搜索树的最小绝对差 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/530.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E6%9C%80%E5%B0%8F%E7%BB%9D%E5%AF%B9%E5%B7%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [538. 把二叉搜索树转换为累加树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/538.%20%E6%8A%8A%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E8%BD%AC%E6%8D%A2%E4%B8%BA%E7%B4%AF%E5%8A%A0%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [700. 二叉搜索树中的搜索 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/700.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E6%90%9C%E7%B4%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [701. 二叉搜索树中的插入操作 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/701.%20%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%9A%84%E6%8F%92%E5%85%A5%E6%93%8D%E4%BD%9C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [1382. 将二叉搜索树变平衡 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/1382.%20%E5%B0%86%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E5%8F%98%E5%B9%B3%E8%A1%A1%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [LCR 152. 验证二叉搜索树的后序遍历序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/LCR%20152.%20%E9%AA%8C%E8%AF%81%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%90%8E%E5%BA%8F%E9%81%8D%E5%8E%86%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树] [LCR 155. 将二叉搜索树转化为排序的双向链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/LCR%20155.%20%E5%B0%86%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E8%BD%AC%E5%8C%96%E4%B8%BA%E6%8E%92%E5%BA%8F%E7%9A%84%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉搜索树](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91.md)
+- [二叉搜索树] [669. 修剪二叉搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/669.%20%E4%BF%AE%E5%89%AA%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/669.%20%E4%BF%AE%E5%89%AA%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯] [112. 路径总和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/112.%20%E8%B7%AF%E5%BE%84%E6%80%BB%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯] [113. 路径总和 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/113.%20%E8%B7%AF%E5%BE%84%E6%80%BB%E5%92%8C%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯] [129. 求根节点到叶节点数字之和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/129.%20%E6%B1%82%E6%A0%B9%E8%8A%82%E7%82%B9%E5%88%B0%E5%8F%B6%E8%8A%82%E7%82%B9%E6%95%B0%E5%AD%97%E4%B9%8B%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯] [257. 二叉树的所有路径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/257.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%89%80%E6%9C%89%E8%B7%AF%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯] [437. 路径总和 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/437.%20%E8%B7%AF%E5%BE%84%E6%80%BB%E5%92%8C%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [二叉树回溯](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%9B%9E%E6%BA%AF.md)
+- [层序遍历] [102. 二叉树的层序遍历 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/102.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [104. 二叉树的最大深度 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/104.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E5%A4%A7%E6%B7%B1%E5%BA%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [107. 二叉树的层序遍历 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/107.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [111. 二叉树的最小深度 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/111.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E5%B0%8F%E6%B7%B1%E5%BA%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [117. 填充每个节点的下一个右侧节点指针 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/117.%20%E5%A1%AB%E5%85%85%E6%AF%8F%E4%B8%AA%E8%8A%82%E7%82%B9%E7%9A%84%E4%B8%8B%E4%B8%80%E4%B8%AA%E5%8F%B3%E4%BE%A7%E8%8A%82%E7%82%B9%E6%8C%87%E9%92%88%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [199. 二叉树的右视图 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/199.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%8F%B3%E8%A7%86%E5%9B%BE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [515. 在每个树行中找最大值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/515.%20%E5%9C%A8%E6%AF%8F%E4%B8%AA%E6%A0%91%E8%A1%8C%E4%B8%AD%E6%89%BE%E6%9C%80%E5%A4%A7%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [637. 二叉树的层平均值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/637.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%B9%B3%E5%9D%87%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86.md)
+- [层序遍历] [116. 填充每个节点的下一个右侧节点指针 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/116.%20%E5%A1%AB%E5%85%85%E6%AF%8F%E4%B8%AA%E8%8A%82%E7%82%B9%E7%9A%84%E4%B8%8B%E4%B8%80%E4%B8%AA%E5%8F%B3%E4%BE%A7%E8%8A%82%E7%82%B9%E6%8C%87%E9%92%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/116.%20%E5%A1%AB%E5%85%85%E6%AF%8F%E4%B8%AA%E8%8A%82%E7%82%B9%E7%9A%84%E4%B8%8B%E4%B8%80%E4%B8%AA%E5%8F%B3%E4%BE%A7%E8%8A%82%E7%82%B9%E6%8C%87%E9%92%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [层序遍历] [429. N 叉树的层序遍历 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/429.%20N%20%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/429.%20N%20%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [构造二叉树] [105. 从前序与中序遍历序列构造二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/105.%20%E4%BB%8E%E5%89%8D%E5%BA%8F%E4%B8%8E%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86%E5%BA%8F%E5%88%97%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [构造二叉树] [106. 从中序与后序遍历序列构造二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/106.%20%E4%BB%8E%E4%B8%AD%E5%BA%8F%E4%B8%8E%E5%90%8E%E5%BA%8F%E9%81%8D%E5%8E%86%E5%BA%8F%E5%88%97%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [构造二叉树] [297. 二叉树的序列化与反序列化 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/297.%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%BA%8F%E5%88%97%E5%8C%96%E4%B8%8E%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [构造二叉树] [617. 合并二叉树](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/617.%20%E5%90%88%E5%B9%B6%E4%BA%8C%E5%8F%89%E6%A0%91.md)
+- [构造二叉树] [654. 最大二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/654.%20%E6%9C%80%E5%A4%A7%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [构造二叉树](2%20LLM_Inbox/LeetCode/%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91.md)
+
+</details>
+
+<details>
+<summary>位运算（23 篇）</summary>
+
+- [136. 只出现一次的数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/136.%20%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [137. 只出现一次的数字 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/137.%20%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [190. 颠倒二进制位 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/190.%20%E9%A2%A0%E5%80%92%E4%BA%8C%E8%BF%9B%E5%88%B6%E4%BD%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [191. 位1的个数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/191.%20%E4%BD%8D1%E7%9A%84%E4%B8%AA%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [231. 2 的幂 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/231.%202%20%E7%9A%84%E5%B9%82%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [260. 只出现一次的数字 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/260.%20%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [318. 最大单词长度乘积 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/318.%20%E6%9C%80%E5%A4%A7%E5%8D%95%E8%AF%8D%E9%95%BF%E5%BA%A6%E4%B9%98%E7%A7%AF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [342. 4的幂 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/342.%204%E7%9A%84%E5%B9%82%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [371. 两整数之和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/371.%20%E4%B8%A4%E6%95%B4%E6%95%B0%E4%B9%8B%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [389. 找不同 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/389.%20%E6%89%BE%E4%B8%8D%E5%90%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [421. 数组中两个数的最大异或值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/421.%20%E6%95%B0%E7%BB%84%E4%B8%AD%E4%B8%A4%E4%B8%AA%E6%95%B0%E7%9A%84%E6%9C%80%E5%A4%A7%E5%BC%82%E6%88%96%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [461. 汉明距离 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/461.%20%E6%B1%89%E6%98%8E%E8%B7%9D%E7%A6%BB%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [540. 有序数组中的单一元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/540.%20%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E5%8D%95%E4%B8%80%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [693. 交替位二进制数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/693.%20%E4%BA%A4%E6%9B%BF%E4%BD%8D%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1356. 根据数字二进制下 1 的数目排序 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/1356.%20%E6%A0%B9%E6%8D%AE%E6%95%B0%E5%AD%97%E4%BA%8C%E8%BF%9B%E5%88%B6%E4%B8%8B%201%20%E7%9A%84%E6%95%B0%E7%9B%AE%E6%8E%92%E5%BA%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [位运算](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/%E4%BD%8D%E8%BF%90%E7%AE%97.md)
+- [位运算基础](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/%E4%BD%8D%E8%BF%90%E7%AE%97%E5%9F%BA%E7%A1%80.md)
+- [大等于n且最近的2的幂](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/%E5%A4%A7%E7%AD%89%E4%BA%8En%E4%B8%94%E6%9C%80%E8%BF%91%E7%9A%842%E7%9A%84%E5%B9%82.md)
+- [面试题 05.01. 插入 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/%E9%9D%A2%E8%AF%95%E9%A2%98%2005.01.%20%E6%8F%92%E5%85%A5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [67. 二进制求和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/67.%20%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%B1%82%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/67.%20%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%B1%82%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [67. 二进制求和 - 力扣（LeetCode）] [Python中的格式化字符串](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/67.%20%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%B1%82%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/Python%E4%B8%AD%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%AD%97%E7%AC%A6%E4%B8%B2.md)
+- [201. 数字范围按位与 - 力扣（LeetCode）（找公共前缀）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/201.%20%E6%95%B0%E5%AD%97%E8%8C%83%E5%9B%B4%E6%8C%89%E4%BD%8D%E4%B8%8E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E6%89%BE%E5%85%AC%E5%85%B1%E5%89%8D%E7%BC%80%EF%BC%89/201.%20%E6%95%B0%E5%AD%97%E8%8C%83%E5%9B%B4%E6%8C%89%E4%BD%8D%E4%B8%8E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E6%89%BE%E5%85%AC%E5%85%B1%E5%89%8D%E7%BC%80%EF%BC%89.md)
+- [1863. 找出所有子集的异或总和再求和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E4%BD%8D%E8%BF%90%E7%AE%97/1863.%20%E6%89%BE%E5%87%BA%E6%89%80%E6%9C%89%E5%AD%90%E9%9B%86%E7%9A%84%E5%BC%82%E6%88%96%E6%80%BB%E5%92%8C%E5%86%8D%E6%B1%82%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/1863.%20%E6%89%BE%E5%87%BA%E6%89%80%E6%9C%89%E5%AD%90%E9%9B%86%E7%9A%84%E5%BC%82%E6%88%96%E6%80%BB%E5%92%8C%E5%86%8D%E6%B1%82%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+
+</details>
+
+<details>
+<summary>关于库函数使用的说明（1 篇）</summary>
+
+- [关于库函数使用的说明](2%20LLM_Inbox/LeetCode/%E5%85%B3%E4%BA%8E%E5%BA%93%E5%87%BD%E6%95%B0%E4%BD%BF%E7%94%A8%E7%9A%84%E8%AF%B4%E6%98%8E/%E5%85%B3%E4%BA%8E%E5%BA%93%E5%87%BD%E6%95%B0%E4%BD%BF%E7%94%A8%E7%9A%84%E8%AF%B4%E6%98%8E.md)
+
+</details>
+
+<details>
+<summary>剑指Offer（2 篇）</summary>
+
+- [剑指17. 打印从1到最大的n位数](2%20LLM_Inbox/LeetCode/%E5%89%91%E6%8C%87Offer/%E5%89%91%E6%8C%8717.%20%E6%89%93%E5%8D%B0%E4%BB%8E1%E5%88%B0%E6%9C%80%E5%A4%A7%E7%9A%84n%E4%BD%8D%E6%95%B0.md)
+- [剑指Offer](2%20LLM_Inbox/LeetCode/%E5%89%91%E6%8C%87Offer/%E5%89%91%E6%8C%87Offer.md)
+
+</details>
+
+<details>
+<summary>动态规划（63 篇）</summary>
+
+- [62. 不同路径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/62.%20%E4%B8%8D%E5%90%8C%E8%B7%AF%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [63. 不同路径 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/63.%20%E4%B8%8D%E5%90%8C%E8%B7%AF%E5%BE%84%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [64. 最小路径和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/64.%20%E6%9C%80%E5%B0%8F%E8%B7%AF%E5%BE%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [70. 爬楼梯 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/70.%20%E7%88%AC%E6%A5%BC%E6%A2%AF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [91. 解码方法 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/91.%20%E8%A7%A3%E7%A0%81%E6%96%B9%E6%B3%95%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [118. 杨辉三角 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/118.%20%E6%9D%A8%E8%BE%89%E4%B8%89%E8%A7%92%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [120. 三角形最小路径和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/120.%20%E4%B8%89%E8%A7%92%E5%BD%A2%E6%9C%80%E5%B0%8F%E8%B7%AF%E5%BE%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [121. 买卖股票的最佳时机 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/121.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [122. 买卖股票的最佳时机 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/122.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [123. 买卖股票的最佳时机 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/123.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [188. 买卖股票的最佳时机 IV - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/188.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%20IV%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [198. 打家劫舍 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/198.%20%E6%89%93%E5%AE%B6%E5%8A%AB%E8%88%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [213. 打家劫舍 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/213.%20%E6%89%93%E5%AE%B6%E5%8A%AB%E8%88%8D%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [221. 最大正方形 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/221.%20%E6%9C%80%E5%A4%A7%E6%AD%A3%E6%96%B9%E5%BD%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [264. 丑数 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/264.%20%E4%B8%91%E6%95%B0%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [309. 买卖股票的最佳时机含冷冻期 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/309.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%E5%90%AB%E5%86%B7%E5%86%BB%E6%9C%9F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [337. 打家劫舍 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/337.%20%E6%89%93%E5%AE%B6%E5%8A%AB%E8%88%8D%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [714. 买卖股票的最佳时机含手续费 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/714.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%E5%90%AB%E6%89%8B%E7%BB%AD%E8%B4%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [746. 使用最小花费爬楼梯 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/746.%20%E4%BD%BF%E7%94%A8%E6%9C%80%E5%B0%8F%E8%8A%B1%E8%B4%B9%E7%88%AC%E6%A5%BC%E6%A2%AF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [926. 将字符串翻转到单调递增 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/926.%20%E5%B0%86%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BF%BB%E8%BD%AC%E5%88%B0%E5%8D%95%E8%B0%83%E9%80%92%E5%A2%9E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [dp中的依赖项与遍历顺序](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/dp%E4%B8%AD%E7%9A%84%E4%BE%9D%E8%B5%96%E9%A1%B9%E4%B8%8E%E9%81%8D%E5%8E%86%E9%A1%BA%E5%BA%8F.md)
+- [LCR 091. 粉刷房子 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/LCR%20091.%20%E7%B2%89%E5%88%B7%E6%88%BF%E5%AD%90%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 130. 衣橱整理 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/LCR%20130.%20%E8%A1%A3%E6%A9%B1%E6%95%B4%E7%90%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 185. 统计结果概率 - 力扣（LeetCode）（n个骰子的点数）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/LCR%20185.%20%E7%BB%9F%E8%AE%A1%E7%BB%93%E6%9E%9C%E6%A6%82%E7%8E%87%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88n%E4%B8%AA%E9%AA%B0%E5%AD%90%E7%9A%84%E7%82%B9%E6%95%B0%EF%BC%89.md)
+- [动态规划](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.md)
+- [96. 不同的二叉搜索树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/96.%20%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/96.%20%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [509. 斐波那契数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/509.%20%E6%96%90%E6%B3%A2%E9%82%A3%E5%A5%91%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/509.%20%E6%96%90%E6%B3%A2%E9%82%A3%E5%A5%91%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [5. 最长回文子串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/5.%20%E6%9C%80%E9%95%BF%E5%9B%9E%E6%96%87%E5%AD%90%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [10. 正则表达式匹配 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/10.%20%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%E5%8C%B9%E9%85%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [32. 最长有效括号 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/32.%20%E6%9C%80%E9%95%BF%E6%9C%89%E6%95%88%E6%8B%AC%E5%8F%B7%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [53. 最大子数组和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/53.%20%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [72. 编辑距离 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/72.%20%E7%BC%96%E8%BE%91%E8%B7%9D%E7%A6%BB%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [97. 交错字符串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/97.%20%E4%BA%A4%E9%94%99%E5%AD%97%E7%AC%A6%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [115. 不同的子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/115.%20%E4%B8%8D%E5%90%8C%E7%9A%84%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [132. 分割回文串 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/132.%20%E5%88%86%E5%89%B2%E5%9B%9E%E6%96%87%E4%B8%B2%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [152. 乘积最大子数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/152.%20%E4%B9%98%E7%A7%AF%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [300. 最长递增子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/300.%20%E6%9C%80%E9%95%BF%E9%80%92%E5%A2%9E%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [392. 判断子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/392.%20%E5%88%A4%E6%96%AD%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [516. 最长回文子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/516.%20%E6%9C%80%E9%95%BF%E5%9B%9E%E6%96%87%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [583. 两个字符串的删除操作 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/583.%20%E4%B8%A4%E4%B8%AA%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E5%88%A0%E9%99%A4%E6%93%8D%E4%BD%9C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [647. 回文子串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/647.%20%E5%9B%9E%E6%96%87%E5%AD%90%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [673. 最长递增子序列的个数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/673.%20%E6%9C%80%E9%95%BF%E9%80%92%E5%A2%9E%E5%AD%90%E5%BA%8F%E5%88%97%E7%9A%84%E4%B8%AA%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [674. 最长连续递增序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/674.%20%E6%9C%80%E9%95%BF%E8%BF%9E%E7%BB%AD%E9%80%92%E5%A2%9E%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [718. 最长重复子数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/718.%20%E6%9C%80%E9%95%BF%E9%87%8D%E5%A4%8D%E5%AD%90%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [873. 最长的斐波那契子序列的长度 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/873.%20%E6%9C%80%E9%95%BF%E7%9A%84%E6%96%90%E6%B3%A2%E9%82%A3%E5%A5%91%E5%AD%90%E5%BA%8F%E5%88%97%E7%9A%84%E9%95%BF%E5%BA%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [1035. 不相交的线 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/1035.%20%E4%B8%8D%E7%9B%B8%E4%BA%A4%E7%9A%84%E7%BA%BF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题] [1143. 最长公共子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/1143.%20%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [序列问题](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98/%E5%BA%8F%E5%88%97%E9%97%AE%E9%A2%98.md)
+- [背包问题] [46. 携带研究材料（第六期模拟笔试）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/46.%20%E6%90%BA%E5%B8%A6%E7%A0%94%E7%A9%B6%E6%9D%90%E6%96%99%EF%BC%88%E7%AC%AC%E5%85%AD%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [背包问题] [52. 携带研究材料（第七期模拟笔试）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/52.%20%E6%90%BA%E5%B8%A6%E7%A0%94%E7%A9%B6%E6%9D%90%E6%96%99%EF%BC%88%E7%AC%AC%E4%B8%83%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [背包问题] [56. 携带矿石资源（第八期模拟笔试）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/56.%20%E6%90%BA%E5%B8%A6%E7%9F%BF%E7%9F%B3%E8%B5%84%E6%BA%90%EF%BC%88%E7%AC%AC%E5%85%AB%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [背包问题] [57. 爬楼梯（第八期模拟笔试）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/57.%20%E7%88%AC%E6%A5%BC%E6%A2%AF%EF%BC%88%E7%AC%AC%E5%85%AB%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [背包问题] [139. 单词拆分 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/139.%20%E5%8D%95%E8%AF%8D%E6%8B%86%E5%88%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [279. 完全平方数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/279.%20%E5%AE%8C%E5%85%A8%E5%B9%B3%E6%96%B9%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [322. 零钱兑换 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/322.%20%E9%9B%B6%E9%92%B1%E5%85%91%E6%8D%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [377. 组合总和 Ⅳ - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/377.%20%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C%20%E2%85%A3%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [416. 分割等和子集 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/416.%20%E5%88%86%E5%89%B2%E7%AD%89%E5%92%8C%E5%AD%90%E9%9B%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [474. 一和零 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/474.%20%E4%B8%80%E5%92%8C%E9%9B%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [494. 目标和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/494.%20%E7%9B%AE%E6%A0%87%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [518. 零钱兑换 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/518.%20%E9%9B%B6%E9%92%B1%E5%85%91%E6%8D%A2%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题] [1049. 最后一块石头的重量 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/1049.%20%E6%9C%80%E5%90%8E%E4%B8%80%E5%9D%97%E7%9F%B3%E5%A4%B4%E7%9A%84%E9%87%8D%E9%87%8F%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [背包问题](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98.md)
+- [背包问题] [论完全背包遍历顺序](2%20LLM_Inbox/LeetCode/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/%E8%83%8C%E5%8C%85%E9%97%AE%E9%A2%98/%E8%AE%BA%E5%AE%8C%E5%85%A8%E8%83%8C%E5%8C%85%E9%81%8D%E5%8E%86%E9%A1%BA%E5%BA%8F.md)
+
+</details>
+
+<details>
+<summary>各排序算法的复杂度和稳定性（6 篇）</summary>
+
+- [各排序算法的复杂度和稳定性](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7.md)
+- [桶排序](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E6%A1%B6%E6%8E%92%E5%BA%8F.md)
+- [基数排序](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E5%9F%BA%E6%95%B0%E6%8E%92%E5%BA%8F/%E5%9F%BA%E6%95%B0%E6%8E%92%E5%BA%8F.md)
+- [堆排序](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E5%A0%86%E6%8E%92%E5%BA%8F/%E5%A0%86%E6%8E%92%E5%BA%8F.md)
+- [希尔排序](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E5%B8%8C%E5%B0%94%E6%8E%92%E5%BA%8F/%E5%B8%8C%E5%B0%94%E6%8E%92%E5%BA%8F.md)
+- [计数排序](2%20LLM_Inbox/LeetCode/%E5%90%84%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%92%8C%E7%A8%B3%E5%AE%9A%E6%80%A7/%E8%AE%A1%E6%95%B0%E6%8E%92%E5%BA%8F/%E8%AE%A1%E6%95%B0%E6%8E%92%E5%BA%8F.md)
+
+</details>
+
+<details>
+<summary>哈希表（27 篇）</summary>
+
+- [1. 两数之和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/1.%20%E4%B8%A4%E6%95%B0%E4%B9%8B%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [15. 三数之和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/15.%20%E4%B8%89%E6%95%B0%E4%B9%8B%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [49. 字母异位词分组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/49.%20%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D%E5%88%86%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [128. 最长连续序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/128.%20%E6%9C%80%E9%95%BF%E8%BF%9E%E7%BB%AD%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [149. 直线上最多的点数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/149.%20%E7%9B%B4%E7%BA%BF%E4%B8%8A%E6%9C%80%E5%A4%9A%E7%9A%84%E7%82%B9%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [202. 快乐数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/202.%20%E5%BF%AB%E4%B9%90%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [205. 同构字符串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/205.%20%E5%90%8C%E6%9E%84%E5%AD%97%E7%AC%A6%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [219. 存在重复元素 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/219.%20%E5%AD%98%E5%9C%A8%E9%87%8D%E5%A4%8D%E5%85%83%E7%B4%A0%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [242. 有效的字母异位词 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/242.%20%E6%9C%89%E6%95%88%E7%9A%84%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [290. 单词规律 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/290.%20%E5%8D%95%E8%AF%8D%E8%A7%84%E5%BE%8B%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [349. 两个数组的交集](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/349.%20%E4%B8%A4%E4%B8%AA%E6%95%B0%E7%BB%84%E7%9A%84%E4%BA%A4%E9%9B%86.md)
+- [350. 两个数组的交集 II](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/350.%20%E4%B8%A4%E4%B8%AA%E6%95%B0%E7%BB%84%E7%9A%84%E4%BA%A4%E9%9B%86%20II.md)
+- [383. 赎金信 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/383.%20%E8%B5%8E%E9%87%91%E4%BF%A1%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [387. 字符串中的第一个唯一字符 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/387.%20%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%94%AF%E4%B8%80%E5%AD%97%E7%AC%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [454. 四数相加 II](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/454.%20%E5%9B%9B%E6%95%B0%E7%9B%B8%E5%8A%A0%20II.md)
+- [525. 连续数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/525.%20%E8%BF%9E%E7%BB%AD%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1002. 查找共用字符 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/1002.%20%E6%9F%A5%E6%89%BE%E5%85%B1%E7%94%A8%E5%AD%97%E7%AC%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1122. 数组的相对排序 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/1122.%20%E6%95%B0%E7%BB%84%E7%9A%84%E7%9B%B8%E5%AF%B9%E6%8E%92%E5%BA%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1207. 独一无二的出现次数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/1207.%20%E7%8B%AC%E4%B8%80%E6%97%A0%E4%BA%8C%E7%9A%84%E5%87%BA%E7%8E%B0%E6%AC%A1%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1365. 有多少小于当前数字的数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/1365.%20%E6%9C%89%E5%A4%9A%E5%B0%91%E5%B0%8F%E4%BA%8E%E5%BD%93%E5%89%8D%E6%95%B0%E5%AD%97%E7%9A%84%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 120. 寻找文件副本 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/LCR%20120.%20%E5%AF%BB%E6%89%BE%E6%96%87%E4%BB%B6%E5%89%AF%E6%9C%AC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [使用Map而不是HashMap的原因](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/%E4%BD%BF%E7%94%A8Map%E8%80%8C%E4%B8%8D%E6%98%AFHashMap%E7%9A%84%E5%8E%9F%E5%9B%A0.md)
+- [哈希表](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/%E5%93%88%E5%B8%8C%E8%A1%A8.md)
+- [18. 四数之和](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/18.%20%E5%9B%9B%E6%95%B0%E4%B9%8B%E5%92%8C/18.%20%E5%9B%9B%E6%95%B0%E4%B9%8B%E5%92%8C.md)
+- [41. 缺失的第一个正数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/41.%20%E7%BC%BA%E5%A4%B1%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%AD%A3%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/41.%20%E7%BC%BA%E5%A4%B1%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%AD%A3%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [438. 找到字符串中所有字母异位词 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/438.%20%E6%89%BE%E5%88%B0%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E6%89%80%E6%9C%89%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/438.%20%E6%89%BE%E5%88%B0%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E6%89%80%E6%9C%89%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [哈希表的使用和选取](2%20LLM_Inbox/LeetCode/%E5%93%88%E5%B8%8C%E8%A1%A8/%E5%93%88%E5%B8%8C%E8%A1%A8%E7%9A%84%E4%BD%BF%E7%94%A8%E5%92%8C%E9%80%89%E5%8F%96/%E5%93%88%E5%B8%8C%E8%A1%A8%E7%9A%84%E4%BD%BF%E7%94%A8%E5%92%8C%E9%80%89%E5%8F%96.md)
+
+</details>
+
+<details>
+<summary>回溯算法（20 篇）</summary>
+
+- [17. 电话号码的字母组合 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/17.%20%E7%94%B5%E8%AF%9D%E5%8F%B7%E7%A0%81%E7%9A%84%E5%AD%97%E6%AF%8D%E7%BB%84%E5%90%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [22. 括号生成 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/22.%20%E6%8B%AC%E5%8F%B7%E7%94%9F%E6%88%90%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [37. 解数独 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/37.%20%E8%A7%A3%E6%95%B0%E7%8B%AC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [39. 组合总和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/39.%20%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [40. 组合总和 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/40.%20%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [46. 全排列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/46.%20%E5%85%A8%E6%8E%92%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [47. 全排列 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/47.%20%E5%85%A8%E6%8E%92%E5%88%97%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [52. N 皇后 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/52.%20N%20%E7%9A%87%E5%90%8E%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [77. 组合 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/77.%20%E7%BB%84%E5%90%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [78. 子集 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/78.%20%E5%AD%90%E9%9B%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [79. 单词搜索 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/79.%20%E5%8D%95%E8%AF%8D%E6%90%9C%E7%B4%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [90. 子集 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/90.%20%E5%AD%90%E9%9B%86%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [93. 复原 IP 地址 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/93.%20%E5%A4%8D%E5%8E%9F%20IP%20%E5%9C%B0%E5%9D%80%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [131. 分割回文串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/131.%20%E5%88%86%E5%89%B2%E5%9B%9E%E6%96%87%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [216. 组合总和 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/216.%20%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [332. 重新安排行程 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/332.%20%E9%87%8D%E6%96%B0%E5%AE%89%E6%8E%92%E8%A1%8C%E7%A8%8B%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [491. 非递减子序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/491.%20%E9%9D%9E%E9%80%92%E5%87%8F%E5%AD%90%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [回溯算法](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95.md)
+- [51. N 皇后 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/51.%20N%20%E7%9A%87%E5%90%8E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/51.%20N%20%E7%9A%87%E5%90%8E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [回溯算法理论基础](2%20LLM_Inbox/LeetCode/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95%E7%90%86%E8%AE%BA%E5%9F%BA%E7%A1%80/%E5%9B%9E%E6%BA%AF%E7%AE%97%E6%B3%95%E7%90%86%E8%AE%BA%E5%9F%BA%E7%A1%80.md)
+
+</details>
+
+<details>
+<summary>图论（49 篇）</summary>
+
+- [98. 所有可达路径（卡码网）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/98.%20%E6%89%80%E6%9C%89%E5%8F%AF%E8%BE%BE%E8%B7%AF%E5%BE%84%EF%BC%88%E5%8D%A1%E7%A0%81%E7%BD%91%EF%BC%89.md)
+- [105. 有向图的完全可达性（卡码网）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/105.%20%E6%9C%89%E5%90%91%E5%9B%BE%E7%9A%84%E5%AE%8C%E5%85%A8%E5%8F%AF%E8%BE%BE%E6%80%A7%EF%BC%88%E5%8D%A1%E7%A0%81%E7%BD%91%EF%BC%89.md)
+- [107. 寻找存在的路径（卡码网）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/107.%20%E5%AF%BB%E6%89%BE%E5%AD%98%E5%9C%A8%E7%9A%84%E8%B7%AF%E5%BE%84%EF%BC%88%E5%8D%A1%E7%A0%81%E7%BD%91%EF%BC%89.md)
+- [108. 冗余连接（卡码网）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/108.%20%E5%86%97%E4%BD%99%E8%BF%9E%E6%8E%A5%EF%BC%88%E5%8D%A1%E7%A0%81%E7%BD%91%EF%BC%89.md)
+- [109. 冗余连接II（卡码网）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/109.%20%E5%86%97%E4%BD%99%E8%BF%9E%E6%8E%A5II%EF%BC%88%E5%8D%A1%E7%A0%81%E7%BD%91%EF%BC%89.md)
+- [127. 单词接龙 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/127.%20%E5%8D%95%E8%AF%8D%E6%8E%A5%E9%BE%99%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [133. 克隆图 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/133.%20%E5%85%8B%E9%9A%86%E5%9B%BE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [207. 课程表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/207.%20%E8%AF%BE%E7%A8%8B%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [208. 实现 Trie (前缀树) - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/208.%20%E5%AE%9E%E7%8E%B0%20Trie%20%28%E5%89%8D%E7%BC%80%E6%A0%91%29%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [210. 课程表 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/210.%20%E8%AF%BE%E7%A8%8B%E8%A1%A8%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [211. 添加与搜索单词 - 数据结构设计 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/211.%20%E6%B7%BB%E5%8A%A0%E4%B8%8E%E6%90%9C%E7%B4%A2%E5%8D%95%E8%AF%8D%20-%20%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E8%AE%BE%E8%AE%A1%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [212. 单词搜索 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/212.%20%E5%8D%95%E8%AF%8D%E6%90%9C%E7%B4%A2%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [329. 矩阵中的最长递增路径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/329.%20%E7%9F%A9%E9%98%B5%E4%B8%AD%E7%9A%84%E6%9C%80%E9%95%BF%E9%80%92%E5%A2%9E%E8%B7%AF%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [399. 除法求值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/399.%20%E9%99%A4%E6%B3%95%E6%B1%82%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [433. 最小基因变化 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/433.%20%E6%9C%80%E5%B0%8F%E5%9F%BA%E5%9B%A0%E5%8F%98%E5%8C%96%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [648. 单词替换 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/648.%20%E5%8D%95%E8%AF%8D%E6%9B%BF%E6%8D%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [676. 实现一个魔法字典 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/676.%20%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E9%AD%94%E6%B3%95%E5%AD%97%E5%85%B8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [677. 键值映射 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/677.%20%E9%94%AE%E5%80%BC%E6%98%A0%E5%B0%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [684. 冗余连接 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/684.%20%E5%86%97%E4%BD%99%E8%BF%9E%E6%8E%A5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [720. 词典中最长的单词 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/720.%20%E8%AF%8D%E5%85%B8%E4%B8%AD%E6%9C%80%E9%95%BF%E7%9A%84%E5%8D%95%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [785. 判断二分图 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/785.%20%E5%88%A4%E6%96%AD%E4%BA%8C%E5%88%86%E5%9B%BE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [797. 所有可能的路径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/797.%20%E6%89%80%E6%9C%89%E5%8F%AF%E8%83%BD%E7%9A%84%E8%B7%AF%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [820. 单词的压缩编码 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/820.%20%E5%8D%95%E8%AF%8D%E7%9A%84%E5%8E%8B%E7%BC%A9%E7%BC%96%E7%A0%81%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [839. 相似字符串组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/839.%20%E7%9B%B8%E4%BC%BC%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [841. 钥匙和房间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/841.%20%E9%92%A5%E5%8C%99%E5%92%8C%E6%88%BF%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [909. 蛇梯棋 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/909.%20%E8%9B%87%E6%A2%AF%E6%A3%8B%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [A](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/A.md)
+- [Bellman_ford](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Bellman_ford.md)
+- [Bellman_ford—判断负权回路](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Bellman_ford%E2%80%94%E5%88%A4%E6%96%AD%E8%B4%9F%E6%9D%83%E5%9B%9E%E8%B7%AF.md)
+- [BFS与DFS](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/BFS%E4%B8%8EDFS.md)
+- [Floyd](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Floyd.md)
+- [Kruskal](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Kruskal.md)
+- [LCR 114. 火星词典 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/LCR%20114.%20%E7%81%AB%E6%98%9F%E8%AF%8D%E5%85%B8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 115. 序列重建 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/LCR%20115.%20%E5%BA%8F%E5%88%97%E9%87%8D%E5%BB%BA%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [Prim](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Prim.md)
+- [SPFA（Queue improved Bellman-Ford）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/SPFA%EF%BC%88Queue%20improved%20Bellman-Ford%EF%BC%89.md)
+- [图论](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%9B%BE%E8%AE%BA.md)
+- [多源BFS  542. 01 矩阵 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%A4%9A%E6%BA%90BFS%20%20542.%2001%20%E7%9F%A9%E9%98%B5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [多源BFS  994. 腐烂的橘子 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%A4%9A%E6%BA%90BFS%20%20994.%20%E8%85%90%E7%83%82%E7%9A%84%E6%A9%98%E5%AD%90%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [103. 水流问题](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/103.%20%E6%B0%B4%E6%B5%81%E9%97%AE%E9%A2%98/103.%20%E6%B0%B4%E6%B5%81%E9%97%AE%E9%A2%98.md)
+- [752. 打开转盘锁 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/752.%20%E6%89%93%E5%BC%80%E8%BD%AC%E7%9B%98%E9%94%81%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/752.%20%E6%89%93%E5%BC%80%E8%BD%AC%E7%9B%98%E9%94%81%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [Bellman_ford—单源有限最短路](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Bellman_ford%E2%80%94%E5%8D%95%E6%BA%90%E6%9C%89%E9%99%90%E6%9C%80%E7%9F%AD%E8%B7%AF/Bellman_ford%E2%80%94%E5%8D%95%E6%BA%90%E6%9C%89%E9%99%90%E6%9C%80%E7%9F%AD%E8%B7%AF.md)
+- [Dijkstra](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/Dijkstra/Dijkstra.md)
+- [岛屿问题] [200. 岛屿数量 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/200.%20%E5%B2%9B%E5%B1%BF%E6%95%B0%E9%87%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [岛屿问题] [547. 省份数量 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/547.%20%E7%9C%81%E4%BB%BD%E6%95%B0%E9%87%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [岛屿问题] [695. 岛屿的最大面积 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/695.%20%E5%B2%9B%E5%B1%BF%E7%9A%84%E6%9C%80%E5%A4%A7%E9%9D%A2%E7%A7%AF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [岛屿问题](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98.md)
+- [岛屿问题] [130. 被围绕的区域 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/130.%20%E8%A2%AB%E5%9B%B4%E7%BB%95%E7%9A%84%E5%8C%BA%E5%9F%9F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/130.%20%E8%A2%AB%E5%9B%B4%E7%BB%95%E7%9A%84%E5%8C%BA%E5%9F%9F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [岛屿问题] [其他岛屿问题](2%20LLM_Inbox/LeetCode/%E5%9B%BE%E8%AE%BA/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/%E5%85%B6%E4%BB%96%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/%E5%85%B6%E4%BB%96%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98.md)
+
+</details>
+
+<details>
+<summary>数学（10 篇）</summary>
+
+- [9. 回文数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/9.%20%E5%9B%9E%E6%96%87%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [29. 两数相除 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/29.%20%E4%B8%A4%E6%95%B0%E7%9B%B8%E9%99%A4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [50. Pow(x, n) - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/50.%20Pow%28x%2C%20n%29%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [66. 加一 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/66.%20%E5%8A%A0%E4%B8%80%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [172. 阶乘后的零 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/172.%20%E9%98%B6%E4%B9%98%E5%90%8E%E7%9A%84%E9%9B%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [343. 整数拆分 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/343.%20%E6%95%B4%E6%95%B0%E6%8B%86%E5%88%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [400. 第 N 位数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/400.%20%E7%AC%AC%20N%20%E4%BD%8D%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 189. 设计机械累加器 - 力扣（LeetCode）（求1+2+…+n）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/LCR%20189.%20%E8%AE%BE%E8%AE%A1%E6%9C%BA%E6%A2%B0%E7%B4%AF%E5%8A%A0%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E6%B1%821%2B2%2B%E2%80%A6%2Bn%EF%BC%89.md)
+- [数学](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/%E6%95%B0%E5%AD%A6.md)
+- [233. 数字 1 的个数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E5%AD%A6/233.%20%E6%95%B0%E5%AD%97%201%20%E7%9A%84%E4%B8%AA%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/233.%20%E6%95%B0%E5%AD%97%201%20%E7%9A%84%E4%B8%AA%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+
+</details>
+
+<details>
+<summary>数组&字符串（98 篇）</summary>
+
+- [数组&字符串](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2.md)
+- [双指针] [11. 盛最多水的容器 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/11.%20%E7%9B%9B%E6%9C%80%E5%A4%9A%E6%B0%B4%E7%9A%84%E5%AE%B9%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [125. 验证回文串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/125.%20%E9%AA%8C%E8%AF%81%E5%9B%9E%E6%96%87%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [167. 两数之和 II - 输入有序数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/167.%20%E4%B8%A4%E6%95%B0%E4%B9%8B%E5%92%8C%20II%20-%20%E8%BE%93%E5%85%A5%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [392. 判断子序列](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/392.%20%E5%88%A4%E6%96%AD%E5%AD%90%E5%BA%8F%E5%88%97.md)
+- [双指针] [680. 验证回文串 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/680.%20%E9%AA%8C%E8%AF%81%E5%9B%9E%E6%96%87%E4%B8%B2%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [844. 比较含退格的字符串](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/844.%20%E6%AF%94%E8%BE%83%E5%90%AB%E9%80%80%E6%A0%BC%E7%9A%84%E5%AD%97%E7%AC%A6%E4%B8%B2.md)
+- [双指针] [922. 按奇偶排序数组 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/922.%20%E6%8C%89%E5%A5%87%E5%81%B6%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [925. 长按键入 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/925.%20%E9%95%BF%E6%8C%89%E9%94%AE%E5%85%A5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针] [1768. 交替合并字符串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/1768.%20%E4%BA%A4%E6%9B%BF%E5%90%88%E5%B9%B6%E5%AD%97%E7%AC%A6%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双指针](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%8F%8C%E6%8C%87%E9%92%88/%E5%8F%8C%E6%8C%87%E9%92%88.md)
+- [字符串] [8. 字符串转换整数 (atoi) - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/8.%20%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%BD%AC%E6%8D%A2%E6%95%B4%E6%95%B0%20%28atoi%29%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [14. 最长公共前缀 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/14.%20%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E5%89%8D%E7%BC%80%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [58. 最后一个单词的长度 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/58.%20%E6%9C%80%E5%90%8E%E4%B8%80%E4%B8%AA%E5%8D%95%E8%AF%8D%E7%9A%84%E9%95%BF%E5%BA%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [65. 有效数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/65.%20%E6%9C%89%E6%95%88%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [68. 文本左右对齐 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/68.%20%E6%96%87%E6%9C%AC%E5%B7%A6%E5%8F%B3%E5%AF%B9%E9%BD%90%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [151. 反转字符串中的单词 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/151.%20%E5%8F%8D%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E7%9A%84%E5%8D%95%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [344. 反转字符串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/344.%20%E5%8F%8D%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [539. 最小时间差 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/539.%20%E6%9C%80%E5%B0%8F%E6%97%B6%E9%97%B4%E5%B7%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [541. 反转字符串 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/541.%20%E5%8F%8D%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [657. 机器人能否返回原点 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/657.%20%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%83%BD%E5%90%A6%E8%BF%94%E5%9B%9E%E5%8E%9F%E7%82%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [953. 验证外星语词典 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/953.%20%E9%AA%8C%E8%AF%81%E5%A4%96%E6%98%9F%E8%AF%AD%E8%AF%8D%E5%85%B8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [1221. 分割平衡字符串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/1221.%20%E5%88%86%E5%89%B2%E5%B9%B3%E8%A1%A1%E5%AD%97%E7%AC%A6%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [LCR 122. 路径加密 - 力扣（LeetCode）（字符替换）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/LCR%20122.%20%E8%B7%AF%E5%BE%84%E5%8A%A0%E5%AF%86%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E5%AD%97%E7%AC%A6%E6%9B%BF%E6%8D%A2%EF%BC%89.md)
+- [字符串](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2.md)
+- [字符串] [13. 罗马数字转整数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/13.%20%E7%BD%97%E9%A9%AC%E6%95%B0%E5%AD%97%E8%BD%AC%E6%95%B4%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/13.%20%E7%BD%97%E9%A9%AC%E6%95%B0%E5%AD%97%E8%BD%AC%E6%95%B4%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串/KMP] [28. 找出字符串中第一个匹配项的下标 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/KMP/28.%20%E6%89%BE%E5%87%BA%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%8C%B9%E9%85%8D%E9%A1%B9%E7%9A%84%E4%B8%8B%E6%A0%87%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [字符串] [KMP](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/KMP/KMP.md)
+- [字符串/KMP] [0_KMP算法概述](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/KMP/0_KMP%E7%AE%97%E6%B3%95%E6%A6%82%E8%BF%B0/0_KMP%E7%AE%97%E6%B3%95%E6%A6%82%E8%BF%B0.md)
+- [字符串/KMP] [2_459. 重复的子字符串](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E5%AD%97%E7%AC%A6%E4%B8%B2/KMP/2_459.%20%E9%87%8D%E5%A4%8D%E7%9A%84%E5%AD%90%E5%AD%97%E7%AC%A6%E4%B8%B2/2_459.%20%E9%87%8D%E5%A4%8D%E7%9A%84%E5%AD%90%E5%AD%97%E7%AC%A6%E4%B8%B2.md)
+- [数组] [6. Z 字形变换 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/6.%20Z%20%E5%AD%97%E5%BD%A2%E5%8F%98%E6%8D%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [12. 整数转罗马数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/12.%20%E6%95%B4%E6%95%B0%E8%BD%AC%E7%BD%97%E9%A9%AC%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [55. 跳跃游戏 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/55.%20%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [75. 颜色分类 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/75.%20%E9%A2%9C%E8%89%B2%E5%88%86%E7%B1%BB%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [88. 合并两个有序数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/88.%20%E5%90%88%E5%B9%B6%E4%B8%A4%E4%B8%AA%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [169. 多数元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/169.%20%E5%A4%9A%E6%95%B0%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [189. 轮转数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/189.%20%E8%BD%AE%E8%BD%AC%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [220. 存在重复元素 III - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/220.%20%E5%AD%98%E5%9C%A8%E9%87%8D%E5%A4%8D%E5%85%83%E7%B4%A0%20III%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [238. 除自身以外数组的乘积 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/238.%20%E9%99%A4%E8%87%AA%E8%BA%AB%E4%BB%A5%E5%A4%96%E6%95%B0%E7%BB%84%E7%9A%84%E4%B9%98%E7%A7%AF%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [274. H 指数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/274.%20H%20%E6%8C%87%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [380. O(1) 时间插入、删除和获取随机元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/380.%20O%281%29%20%E6%97%B6%E9%97%B4%E6%8F%92%E5%85%A5%E3%80%81%E5%88%A0%E9%99%A4%E5%92%8C%E8%8E%B7%E5%8F%96%E9%9A%8F%E6%9C%BA%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [560. 和为 K 的子数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/560.%20%E5%92%8C%E4%B8%BA%20K%20%E7%9A%84%E5%AD%90%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [724. 寻找数组的中心下标 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/724.%20%E5%AF%BB%E6%89%BE%E6%95%B0%E7%BB%84%E7%9A%84%E4%B8%AD%E5%BF%83%E4%B8%8B%E6%A0%87%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [941. 有效的山脉数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/941.%20%E6%9C%89%E6%95%88%E7%9A%84%E5%B1%B1%E8%84%89%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [977. 有序数组的平方](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/977.%20%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E7%9A%84%E5%B9%B3%E6%96%B9.md)
+- [数组] [1502. 判断能否形成等差数列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/1502.%20%E5%88%A4%E6%96%AD%E8%83%BD%E5%90%A6%E5%BD%A2%E6%88%90%E7%AD%89%E5%B7%AE%E6%95%B0%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [1822. 数组元素积的符号 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/1822.%20%E6%95%B0%E7%BB%84%E5%85%83%E7%B4%A0%E7%A7%AF%E7%9A%84%E7%AC%A6%E5%8F%B7%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [LCR 186. 文物朝代判断 - 力扣（LeetCode）（扑克牌中的顺子）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/LCR%20186.%20%E6%96%87%E7%89%A9%E6%9C%9D%E4%BB%A3%E5%88%A4%E6%96%AD%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E6%89%91%E5%85%8B%E7%89%8C%E4%B8%AD%E7%9A%84%E9%A1%BA%E5%AD%90%EF%BC%89.md)
+- [数组] [LCR 187. 破冰游戏 - 力扣（LeetCode）（圆圈中最后剩下的数字）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/LCR%20187.%20%E7%A0%B4%E5%86%B0%E6%B8%B8%E6%88%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E5%9C%86%E5%9C%88%E4%B8%AD%E6%9C%80%E5%90%8E%E5%89%A9%E4%B8%8B%E7%9A%84%E6%95%B0%E5%AD%97%EF%BC%89.md)
+- [数组](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E6%95%B0%E7%BB%84.md)
+- [数组] [31. 下一个排列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/31.%20%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/31.%20%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [179. 最大数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/179.%20%E6%9C%80%E5%A4%A7%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/179.%20%E6%9C%80%E5%A4%A7%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [287. 寻找重复数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/287.%20%E5%AF%BB%E6%89%BE%E9%87%8D%E5%A4%8D%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/287.%20%E5%AF%BB%E6%89%BE%E9%87%8D%E5%A4%8D%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [LCR 170. 交易逆序对的总数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/LCR%20170.%20%E4%BA%A4%E6%98%93%E9%80%86%E5%BA%8F%E5%AF%B9%E7%9A%84%E6%80%BB%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/LCR%20170.%20%E4%BA%A4%E6%98%93%E9%80%86%E5%BA%8F%E5%AF%B9%E7%9A%84%E6%80%BB%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/LCR 170. 交易逆序对的总数 - 力扣（LeetCode）] [树状数组](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/LCR%20170.%20%E4%BA%A4%E6%98%93%E9%80%86%E5%BA%8F%E5%AF%B9%E7%9A%84%E6%80%BB%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84.md)
+- [数组/二分查找] [33. 搜索旋转排序数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/33.%20%E6%90%9C%E7%B4%A2%E6%97%8B%E8%BD%AC%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [34. 在排序数组中查找元素的第一个和最后一个位置 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/34.%20%E5%9C%A8%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E6%9F%A5%E6%89%BE%E5%85%83%E7%B4%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%92%8C%E6%9C%80%E5%90%8E%E4%B8%80%E4%B8%AA%E4%BD%8D%E7%BD%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [74. 搜索二维矩阵 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/74.%20%E6%90%9C%E7%B4%A2%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [153. 寻找旋转排序数组中的最小值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/153.%20%E5%AF%BB%E6%89%BE%E6%97%8B%E8%BD%AC%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E6%9C%80%E5%B0%8F%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [162. 寻找峰值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/162.%20%E5%AF%BB%E6%89%BE%E5%B3%B0%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [240. 搜索二维矩阵 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/240.%20%E6%90%9C%E7%B4%A2%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [367. 有效的完全平方数](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/367.%20%E6%9C%89%E6%95%88%E7%9A%84%E5%AE%8C%E5%85%A8%E5%B9%B3%E6%96%B9%E6%95%B0.md)
+- [数组/二分查找] [528. 按权重随机选择 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/528.%20%E6%8C%89%E6%9D%83%E9%87%8D%E9%9A%8F%E6%9C%BA%E9%80%89%E6%8B%A9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [704. 二分查找](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/704.%20%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE.md)
+- [数组/二分查找] [875. 爱吃香蕉的珂珂 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/875.%20%E7%88%B1%E5%90%83%E9%A6%99%E8%95%89%E7%9A%84%E7%8F%82%E7%8F%82%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [二分查找](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE.md)
+- [数组/二分查找] [4. 寻找两个正序数组的中位数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/4.%20%E5%AF%BB%E6%89%BE%E4%B8%A4%E4%B8%AA%E6%AD%A3%E5%BA%8F%E6%95%B0%E7%BB%84%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/4.%20%E5%AF%BB%E6%89%BE%E4%B8%A4%E4%B8%AA%E6%AD%A3%E5%BA%8F%E6%95%B0%E7%BB%84%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [35. 搜索插入位置 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/35.%20%E6%90%9C%E7%B4%A2%E6%8F%92%E5%85%A5%E4%BD%8D%E7%BD%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/35.%20%E6%90%9C%E7%B4%A2%E6%8F%92%E5%85%A5%E4%BD%8D%E7%BD%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/二分查找] [69. x 的平方根 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/69.%20x%20%E7%9A%84%E5%B9%B3%E6%96%B9%E6%A0%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/69.%20x%20%E7%9A%84%E5%B9%B3%E6%96%B9%E6%A0%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/区间] [44. 开发商购买土地（第五期模拟笔试）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E5%8C%BA%E9%97%B4/44.%20%E5%BC%80%E5%8F%91%E5%95%86%E8%B4%AD%E4%B9%B0%E5%9C%9F%E5%9C%B0%EF%BC%88%E7%AC%AC%E4%BA%94%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [数组/区间] [58. 区间和（第九期模拟笔试）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E5%8C%BA%E9%97%B4/58.%20%E5%8C%BA%E9%97%B4%E5%92%8C%EF%BC%88%E7%AC%AC%E4%B9%9D%E6%9C%9F%E6%A8%A1%E6%8B%9F%E7%AC%94%E8%AF%95%EF%BC%89.md)
+- [数组/区间] [228. 汇总区间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E5%8C%BA%E9%97%B4/228.%20%E6%B1%87%E6%80%BB%E5%8C%BA%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/区间] [729. 我的日程安排表 I - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E5%8C%BA%E9%97%B4/729.%20%E6%88%91%E7%9A%84%E6%97%A5%E7%A8%8B%E5%AE%89%E6%8E%92%E8%A1%A8%20I%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [区间](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E5%8C%BA%E9%97%B4/%E5%8C%BA%E9%97%B4.md)
+- [数组/矩阵] [36. 有效的数独 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/36.%20%E6%9C%89%E6%95%88%E7%9A%84%E6%95%B0%E7%8B%AC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [54. 螺旋矩阵 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/54.%20%E8%9E%BA%E6%97%8B%E7%9F%A9%E9%98%B5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [59. 螺旋矩阵 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/59.%20%E8%9E%BA%E6%97%8B%E7%9F%A9%E9%98%B5%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [73. 矩阵置零 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/73.%20%E7%9F%A9%E9%98%B5%E7%BD%AE%E9%9B%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [289. 生命游戏 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/289.%20%E7%94%9F%E5%91%BD%E6%B8%B8%E6%88%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [427. 建立四叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/427.%20%E5%BB%BA%E7%AB%8B%E5%9B%9B%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [LCR 146. 螺旋遍历二维数组](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/LCR%20146.%20%E8%9E%BA%E6%97%8B%E9%81%8D%E5%8E%86%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84.md)
+- [数组/矩阵] [模拟过程类题目的注意点](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/%E6%A8%A1%E6%8B%9F%E8%BF%87%E7%A8%8B%E7%B1%BB%E9%A2%98%E7%9B%AE%E7%9A%84%E6%B3%A8%E6%84%8F%E7%82%B9.md)
+- [数组] [矩阵](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/%E7%9F%A9%E9%98%B5.md)
+- [数组/矩阵] [48. 旋转图像 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/48.%20%E6%97%8B%E8%BD%AC%E5%9B%BE%E5%83%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/48.%20%E6%97%8B%E8%BD%AC%E5%9B%BE%E5%83%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/矩阵] [304. 二维区域和检索 - 矩阵不可变 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%9F%A9%E9%98%B5/304.%20%E4%BA%8C%E7%BB%B4%E5%8C%BA%E5%9F%9F%E5%92%8C%E6%A3%80%E7%B4%A2%20-%20%E7%9F%A9%E9%98%B5%E4%B8%8D%E5%8F%AF%E5%8F%98%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/304.%20%E4%BA%8C%E7%BB%B4%E5%8C%BA%E5%9F%9F%E5%92%8C%E6%A3%80%E7%B4%A2%20-%20%E7%9F%A9%E9%98%B5%E4%B8%8D%E5%8F%AF%E5%8F%98%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/移除元素] [26. 删除有序数组中的重复项 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0/26.%20%E5%88%A0%E9%99%A4%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E9%87%8D%E5%A4%8D%E9%A1%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/移除元素] [27. 移除元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0/27.%20%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/移除元素] [80. 删除有序数组中的重复项 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0/80.%20%E5%88%A0%E9%99%A4%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E9%87%8D%E5%A4%8D%E9%A1%B9%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组/移除元素] [283. 移动零 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0/283.%20%E7%A7%BB%E5%8A%A8%E9%9B%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [数组] [移除元素](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%95%B0%E7%BB%84/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0/%E7%A7%BB%E9%99%A4%E5%85%83%E7%B4%A0.md)
+- [滑动窗口] [3. 无重复字符的最长子串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/3.%20%E6%97%A0%E9%87%8D%E5%A4%8D%E5%AD%97%E7%AC%A6%E7%9A%84%E6%9C%80%E9%95%BF%E5%AD%90%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [30. 串联所有单词的子串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/30.%20%E4%B8%B2%E8%81%94%E6%89%80%E6%9C%89%E5%8D%95%E8%AF%8D%E7%9A%84%E5%AD%90%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [76. 最小覆盖子串 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/76.%20%E6%9C%80%E5%B0%8F%E8%A6%86%E7%9B%96%E5%AD%90%E4%B8%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [209. 长度最小的子数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/209.%20%E9%95%BF%E5%BA%A6%E6%9C%80%E5%B0%8F%E7%9A%84%E5%AD%90%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [567. 字符串的排列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/567.%20%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E6%8E%92%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [713. 乘积小于 K 的子数组 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/713.%20%E4%B9%98%E7%A7%AF%E5%B0%8F%E4%BA%8E%20K%20%E7%9A%84%E5%AD%90%E6%95%B0%E7%BB%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口] [904. 水果成篮 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/904.%20%E6%B0%B4%E6%9E%9C%E6%88%90%E7%AF%AE%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [滑动窗口](2%20LLM_Inbox/LeetCode/%E6%95%B0%E7%BB%84%26%E5%AD%97%E7%AC%A6%E4%B8%B2/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3.md)
+
+</details>
+
+<details>
+<summary>栈&队列（32 篇）</summary>
+
+- [20. 有效的括号 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/20.%20%E6%9C%89%E6%95%88%E7%9A%84%E6%8B%AC%E5%8F%B7%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [42. 接雨水 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/42.%20%E6%8E%A5%E9%9B%A8%E6%B0%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [71. 简化路径 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/71.%20%E7%AE%80%E5%8C%96%E8%B7%AF%E5%BE%84%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [84. 柱状图中最大的矩形 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/84.%20%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%AD%E6%9C%80%E5%A4%A7%E7%9A%84%E7%9F%A9%E5%BD%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [85. 最大矩形 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/85.%20%E6%9C%80%E5%A4%A7%E7%9F%A9%E5%BD%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [155. 最小栈 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/155.%20%E6%9C%80%E5%B0%8F%E6%A0%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [215. 数组中的第K个最大元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/215.%20%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E7%AC%ACK%E4%B8%AA%E6%9C%80%E5%A4%A7%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [224. 基本计算器 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/224.%20%E5%9F%BA%E6%9C%AC%E8%AE%A1%E7%AE%97%E5%99%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [225. 用队列实现栈](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/225.%20%E7%94%A8%E9%98%9F%E5%88%97%E5%AE%9E%E7%8E%B0%E6%A0%88.md)
+- [232. 用栈实现队列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/232.%20%E7%94%A8%E6%A0%88%E5%AE%9E%E7%8E%B0%E9%98%9F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [239. 滑动窗口最大值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/239.%20%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E6%9C%80%E5%A4%A7%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [295. 数据流的中位数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/295.%20%E6%95%B0%E6%8D%AE%E6%B5%81%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [373. 查找和最小的 K 对数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/373.%20%E6%9F%A5%E6%89%BE%E5%92%8C%E6%9C%80%E5%B0%8F%E7%9A%84%20K%20%E5%AF%B9%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [394. 字符串解码 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/394.%20%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%A7%A3%E7%A0%81%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [496.下一个更大元素 I](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/496.%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%9B%B4%E5%A4%A7%E5%85%83%E7%B4%A0%20I.md)
+- [502. IPO - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/502.%20IPO%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [503. 下一个更大元素 II](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/503.%20%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%9B%B4%E5%A4%A7%E5%85%83%E7%B4%A0%20II.md)
+- [649. Dota2 参议院 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/649.%20Dota2%20%E5%8F%82%E8%AE%AE%E9%99%A2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [692. 前K个高频单词 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/692.%20%E5%89%8DK%E4%B8%AA%E9%AB%98%E9%A2%91%E5%8D%95%E8%AF%8D%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [703. 数据流中的第 K 大元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/703.%20%E6%95%B0%E6%8D%AE%E6%B5%81%E4%B8%AD%E7%9A%84%E7%AC%AC%20K%20%E5%A4%A7%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [739. 每日温度 - 力扣（LeetCode）（单调栈母题）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/739.%20%E6%AF%8F%E6%97%A5%E6%B8%A9%E5%BA%A6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E5%8D%95%E8%B0%83%E6%A0%88%E6%AF%8D%E9%A2%98%EF%BC%89.md)
+- [933. 最近的请求次数 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/933.%20%E6%9C%80%E8%BF%91%E7%9A%84%E8%AF%B7%E6%B1%82%E6%AC%A1%E6%95%B0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [946. 验证栈序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/946.%20%E9%AA%8C%E8%AF%81%E6%A0%88%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1047. 删除字符串中的所有相邻重复项](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/1047.%20%E5%88%A0%E9%99%A4%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E7%9A%84%E6%89%80%E6%9C%89%E7%9B%B8%E9%82%BB%E9%87%8D%E5%A4%8D%E9%A1%B9.md)
+- [LCR 037. 行星碰撞 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/LCR%20037.%20%E8%A1%8C%E6%98%9F%E7%A2%B0%E6%92%9E%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 041. 数据流中的移动平均值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/LCR%20041.%20%E6%95%B0%E6%8D%AE%E6%B5%81%E4%B8%AD%E7%9A%84%E7%A7%BB%E5%8A%A8%E5%B9%B3%E5%9D%87%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 147. 最小栈 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/LCR%20147.%20%E6%9C%80%E5%B0%8F%E6%A0%88%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [栈&队列](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/%E6%A0%88%26%E9%98%9F%E5%88%97.md)
+- [150. 逆波兰表达式求值 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/150.%20%E9%80%86%E6%B3%A2%E5%85%B0%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/150.%20%E9%80%86%E6%B3%A2%E5%85%B0%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [347. 前 K 个高频元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/347.%20%E5%89%8D%20K%20%E4%B8%AA%E9%AB%98%E9%A2%91%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/347.%20%E5%89%8D%20K%20%E4%B8%AA%E9%AB%98%E9%A2%91%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [双端队列——ArrayDeque和LinkedList](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E2%80%94%E2%80%94ArrayDeque%E5%92%8CLinkedList/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E2%80%94%E2%80%94ArrayDeque%E5%92%8CLinkedList.md)
+- [在Java中如何使用栈](2%20LLM_Inbox/LeetCode/%E6%A0%88%26%E9%98%9F%E5%88%97/%E5%9C%A8Java%E4%B8%AD%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E6%A0%88/%E5%9C%A8Java%E4%B8%AD%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E6%A0%88.md)
+
+</details>
+
+<details>
+<summary>贪心算法（20 篇）</summary>
+
+- [45. 跳跃游戏 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/45.%20%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8F%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [55. 跳跃游戏 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/55.%20%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8F%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [56. 合并区间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/56.%20%E5%90%88%E5%B9%B6%E5%8C%BA%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [57. 插入区间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/57.%20%E6%8F%92%E5%85%A5%E5%8C%BA%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [122. 买卖股票的最佳时机 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/122.%20%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [135. 分发糖果 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/135.%20%E5%88%86%E5%8F%91%E7%B3%96%E6%9E%9C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [376. 摆动序列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/376.%20%E6%91%86%E5%8A%A8%E5%BA%8F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [435. 无重叠区间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/435.%20%E6%97%A0%E9%87%8D%E5%8F%A0%E5%8C%BA%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [452. 用最少数量的箭引爆气球 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/452.%20%E7%94%A8%E6%9C%80%E5%B0%91%E6%95%B0%E9%87%8F%E7%9A%84%E7%AE%AD%E5%BC%95%E7%88%86%E6%B0%94%E7%90%83%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [455. 分发饼干 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/455.%20%E5%88%86%E5%8F%91%E9%A5%BC%E5%B9%B2%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [738. 单调递增的数字 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/738.%20%E5%8D%95%E8%B0%83%E9%80%92%E5%A2%9E%E7%9A%84%E6%95%B0%E5%AD%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [763. 划分字母区间 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/763.%20%E5%88%92%E5%88%86%E5%AD%97%E6%AF%8D%E5%8C%BA%E9%97%B4%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [860. 柠檬水找零 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/860.%20%E6%9F%A0%E6%AA%AC%E6%B0%B4%E6%89%BE%E9%9B%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [918. 环形子数组的最大和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/918.%20%E7%8E%AF%E5%BD%A2%E5%AD%90%E6%95%B0%E7%BB%84%E7%9A%84%E6%9C%80%E5%A4%A7%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [968. 监控二叉树 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/968.%20%E7%9B%91%E6%8E%A7%E4%BA%8C%E5%8F%89%E6%A0%91%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [1005. K 次取反后最大化的数组和 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/1005.%20K%20%E6%AC%A1%E5%8F%96%E5%8F%8D%E5%90%8E%E6%9C%80%E5%A4%A7%E5%8C%96%E7%9A%84%E6%95%B0%E7%BB%84%E5%92%8C%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [贪心算法](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95.md)
+- [134. 加油站 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/134.%20%E5%8A%A0%E6%B2%B9%E7%AB%99%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/134.%20%E5%8A%A0%E6%B2%B9%E7%AB%99%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [406. 根据身高重建队列 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/406.%20%E6%A0%B9%E6%8D%AE%E8%BA%AB%E9%AB%98%E9%87%8D%E5%BB%BA%E9%98%9F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/406.%20%E6%A0%B9%E6%8D%AE%E8%BA%AB%E9%AB%98%E9%87%8D%E5%BB%BA%E9%98%9F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [406. 根据身高重建队列 - 力扣（LeetCode）] [Python中的list和数组](2%20LLM_Inbox/LeetCode/%E8%B4%AA%E5%BF%83%E7%AE%97%E6%B3%95/406.%20%E6%A0%B9%E6%8D%AE%E8%BA%AB%E9%AB%98%E9%87%8D%E5%BB%BA%E9%98%9F%E5%88%97%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/Python%E4%B8%AD%E7%9A%84list%E5%92%8C%E6%95%B0%E7%BB%84.md)
+
+</details>
+
+<details>
+<summary>递归与分治（1 篇）</summary>
+
+- [递归与分治](2%20LLM_Inbox/LeetCode/%E9%80%92%E5%BD%92%E4%B8%8E%E5%88%86%E6%B2%BB/%E9%80%92%E5%BD%92%E4%B8%8E%E5%88%86%E6%B2%BB.md)
+
+</details>
+
+<details>
+<summary>链表（29 篇）</summary>
+
+- [2. 两数相加 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/2.%20%E4%B8%A4%E6%95%B0%E7%9B%B8%E5%8A%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [19. 删除链表的倒数第 N 个结点 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/19.%20%E5%88%A0%E9%99%A4%E9%93%BE%E8%A1%A8%E7%9A%84%E5%80%92%E6%95%B0%E7%AC%AC%20N%20%E4%B8%AA%E7%BB%93%E7%82%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [21. 合并两个有序链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/21.%20%E5%90%88%E5%B9%B6%E4%B8%A4%E4%B8%AA%E6%9C%89%E5%BA%8F%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [23. 合并 K 个升序链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/23.%20%E5%90%88%E5%B9%B6%20K%20%E4%B8%AA%E5%8D%87%E5%BA%8F%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [24. 两两交换链表中的节点 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/24.%20%E4%B8%A4%E4%B8%A4%E4%BA%A4%E6%8D%A2%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E8%8A%82%E7%82%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [25. K 个一组翻转链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/25.%20K%20%E4%B8%AA%E4%B8%80%E7%BB%84%E7%BF%BB%E8%BD%AC%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [61. 旋转链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/61.%20%E6%97%8B%E8%BD%AC%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [82. 删除排序链表中的重复元素 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/82.%20%E5%88%A0%E9%99%A4%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E9%87%8D%E5%A4%8D%E5%85%83%E7%B4%A0%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [86. 分隔链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/86.%20%E5%88%86%E9%9A%94%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [92. 反转链表 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/92.%20%E5%8F%8D%E8%BD%AC%E9%93%BE%E8%A1%A8%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [138. 随机链表的复制 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/138.%20%E9%9A%8F%E6%9C%BA%E9%93%BE%E8%A1%A8%E7%9A%84%E5%A4%8D%E5%88%B6%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [141. 环形链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/141.%20%E7%8E%AF%E5%BD%A2%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [142. 环形链表 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/142.%20%E7%8E%AF%E5%BD%A2%E9%93%BE%E8%A1%A8%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [143. 重排链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/143.%20%E9%87%8D%E6%8E%92%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [146. LRU 缓存 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/146.%20LRU%20%E7%BC%93%E5%AD%98%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [148. 排序链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/148.%20%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [160. 相交链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/160.%20%E7%9B%B8%E4%BA%A4%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [203. 移除链表元素 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/203.%20%E7%A7%BB%E9%99%A4%E9%93%BE%E8%A1%A8%E5%85%83%E7%B4%A0%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [234. 回文链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/234.%20%E5%9B%9E%E6%96%87%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [237. 删除链表中的节点 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/237.%20%E5%88%A0%E9%99%A4%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E8%8A%82%E7%82%B9%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [430. 扁平化多级双向链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/430.%20%E6%89%81%E5%B9%B3%E5%8C%96%E5%A4%9A%E7%BA%A7%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [445. 两数相加 II - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/445.%20%E4%B8%A4%E6%95%B0%E7%9B%B8%E5%8A%A0%20II%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [707. 设计链表](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/707.%20%E8%AE%BE%E8%AE%A1%E9%93%BE%E8%A1%A8.md)
+- [LCR 029. 循环有序列表的插入 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/LCR%20029.%20%E5%BE%AA%E7%8E%AF%E6%9C%89%E5%BA%8F%E5%88%97%E8%A1%A8%E7%9A%84%E6%8F%92%E5%85%A5%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+- [LCR 123. 图书整理 I - 力扣（LeetCode）（逆序打印链表）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/LCR%20123.%20%E5%9B%BE%E4%B9%A6%E6%95%B4%E7%90%86%20I%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89%EF%BC%88%E9%80%86%E5%BA%8F%E6%89%93%E5%8D%B0%E9%93%BE%E8%A1%A8%EF%BC%89.md)
+- [迭代&递归](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/%E8%BF%AD%E4%BB%A3%26%E9%80%92%E5%BD%92.md)
+- [链表](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/%E9%93%BE%E8%A1%A8.md)
+- [链表中的各种节点](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E5%90%84%E7%A7%8D%E8%8A%82%E7%82%B9.md)
+- [206. 反转链表 - 力扣（LeetCode）](2%20LLM_Inbox/LeetCode/%E9%93%BE%E8%A1%A8/206.%20%E5%8F%8D%E8%BD%AC%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89/206.%20%E5%8F%8D%E8%BD%AC%E9%93%BE%E8%A1%A8%20-%20%E5%8A%9B%E6%89%A3%EF%BC%88LeetCode%EF%BC%89.md)
+
+</details>
