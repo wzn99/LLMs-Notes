@@ -31,11 +31,11 @@ PyTorch 最早的 数据并行 分布式训练 框架。
 关键任务是减少多卡之间的通信量，这可能占一半训练时间。
 
 DP通信量分析：
-![](../2.2%20Training/images/Pasted%20image%2020250519220452.png)
+![](../2%20Training/images/Pasted%20image%2020250519220452.png)
 
 DP的缺点：
 - 单进程，多线程，PythonGlL只能利用一个CPU核。
-	- ![](../2.2%20Training/images/Pasted%20image%2020250519222250.png)
+	- ![](../2%20Training/images/Pasted%20image%2020250519222250.png)
 - GPU0负责收集梯度，更新参数，同步参数。显存、通信、计算压力大。
 
 # Distributed Data Parallel （ DDP）
@@ -44,30 +44,30 @@ DP的缺点：
 ### 阶段1：Scatter-Reduce
 分发节点的值，然后收集所有节点的值并进行计算。
 
-![](../2.2%20Training/images/Pasted%20image%2020250519221426.png)
-![](../2.2%20Training/images/Pasted%20image%2020250519221448.png)
+![](../2%20Training/images/Pasted%20image%2020250519221426.png)
+![](../2%20Training/images/Pasted%20image%2020250519221448.png)
 结果：
-![](../2.2%20Training/images/Pasted%20image%2020250519221500.png)
+![](../2%20Training/images/Pasted%20image%2020250519221500.png)
 ### AllGather
 将总和同步到其他节点。
-![](../2.2%20Training/images/Pasted%20image%2020250519221806.png)
-![](../2.2%20Training/images/Pasted%20image%2020250519221928.png)
+![](../2%20Training/images/Pasted%20image%2020250519221806.png)
+![](../2%20Training/images/Pasted%20image%2020250519221928.png)
 
 好处：每个GPU负载相同，并且同时进行发送和接收，可以最大限度利用每个显卡的上行（output）和下行（input）带宽。
 
 ## DDP
-![](../2.2%20Training/images/Pasted%20image%2020250519222507.png)
+![](../2%20Training/images/Pasted%20image%2020250519222507.png)
 
 1. 多进程，每个GPU的输入数据不同，计算出的梯度也不同。
 2. 通过Ring-AllReduce同步梯度，用各自的优化器更新各自的神经网络。  
 
 DDP通信量分析：
-![](../2.2%20Training/images/Pasted%20image%2020250519223827.png)
+![](../2%20Training/images/Pasted%20image%2020250519223827.png)
 注：参数量即需要同步的梯度值的数量。
 
 缺点：每个GPU都要存储完整的优化器，而这是占用显存的最大部分（[[训练显存占用计算]]）。
 ## DDP实现细节
-![](../2.2%20Training/images/Pasted%20image%2020250519223528.png)
+![](../2%20Training/images/Pasted%20image%2020250519223528.png)
 
 - 反向排列参数（输出层最前），因为后面层的梯度先算出来。可以在计算前面层参数的同时，开始传播后层梯度。
 - 分桶传播，收集满一个桶再传播，因为每算出一个就传播同步的开销太大。
@@ -80,10 +80,10 @@ ZeRO：Zero Redundancy Optimizer
 让每个GPU存储一部分优化器状态，整个系统只有一份完整的优化器状态，消除冗余。
 
 DDP：每个GPU存储完整的优化器
-![](../2.2%20Training/images/Pasted%20image%2020250519224425.png)
+![](../2%20Training/images/Pasted%20image%2020250519224425.png)
 
 ZeRO：每个GPU存储网络中某几层对应的优化器参数
-![](../2.2%20Training/images/Pasted%20image%2020250519225407.png)
+![](../2%20Training/images/Pasted%20image%2020250519225407.png)
 流程：
 1. 每个GPU计算出每一层参数的梯度
 2. 其他GPU 把 自己计算的梯度 发送给 负责更新 该层参数的优化器参数所在的GPU 
@@ -99,7 +99,7 @@ ZeRO：每个GPU存储网络中某几层对应的优化器参数
  一块的量为 $\psi/N$，每个GPU负责 1 块，
 - 收集阶段：需要发送不属于自己的其他 N-1 块（用于更新的梯度），需要接收 N-1 个其他GPU发来的块（自己负责部分的其他梯度）。
 - 广播阶段：把自己负责的块（更新后的参数）发送给其他 N-1 块，接受 N-1 个其他GPU发来的块（其他部分的更新后参数）。
-![](../2.2%20Training/images/Pasted%20image%2020250519225900.png)
+![](../2%20Training/images/Pasted%20image%2020250519225900.png)
 
 大大减少了显存占用，通讯量却不变，
 因为每个GPU只把自己算出的梯度发给唯一的负责人，而不是广播，该部分节省了通讯量，但更新参数的广播增加了通讯量，最终总体通讯量不变。
@@ -107,7 +107,7 @@ ZeRO：每个GPU存储网络中某几层对应的优化器参数
  把FP16的梯度也按GPU划分。
  因为每个GPU只负责更新一部分参数，那么只保存这些参数梯度即可，其他梯度没有必要保存。
  其他GPU计算出梯度后直接发送给负责人，其他GPU立即释放该梯度。
-![](../2.2%20Training/images/Pasted%20image%2020250519232453.png)
+![](../2%20Training/images/Pasted%20image%2020250519232453.png)
 ## DeepSpeed ZeRO-3
  把FP16的参数也按GPU划分。大量节省显存，可以突破单卡显存限制，训练远超单卡显存容量的模型。
  前向传播遇到自己没有的参数时，依靠其他GPU进行广播，用完后立即丢弃。
@@ -118,9 +118,9 @@ ZeRO：每个GPU存储网络中某几层对应的优化器参数
 
 通讯量分析：
 增加了后向传播时的参数广播。
-![](../2.2%20Training/images/Pasted%20image%2020250519233101.png)
+![](../2%20Training/images/Pasted%20image%2020250519233101.png)
 ## 显存节省分析
-![](../2.2%20Training/images/Pasted%20image%2020250519232827.png)
+![](../2%20Training/images/Pasted%20image%2020250519232827.png)
 OS：Optimizer States
 g：gradients
 p：parameters

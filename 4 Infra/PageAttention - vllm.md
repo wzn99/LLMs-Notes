@@ -8,18 +8,18 @@
 因此缓存所有KV。
 # PageAttention
 ## LLM推理时的显存浪费
-![](../2.2%20Training/images/Pasted%20image%2020250517151156.png)
+![](../2%20Training/images/Pasted%20image%2020250517151156.png)
 ## 做法
-![](../2.2%20Training/images/Pasted%20image%2020250517151608.png)
+![](../2%20Training/images/Pasted%20image%2020250517151608.png)
 
-![](../2.2%20Training/images/Pasted%20image%2020250517151719.png)
+![](../2%20Training/images/Pasted%20image%2020250517151719.png)
 ### 用同一个Prompt生成多个Output
 共同上文用共享块存储，
 输出不同Output时（例如beam search），当发现要写入的块引用数>1，复制到一个新块写入，不再引用原来的块。
-![](../2.2%20Training/images/Pasted%20image%2020250517152030.png)
+![](../2%20Training/images/Pasted%20image%2020250517152030.png)
 ## vllm的好处
 增加显存利用率、batch size、throughput吞吐量
-![](../2.2%20Training/images/Pasted%20image%2020250517151745.png)
+![](../2%20Training/images/Pasted%20image%2020250517151745.png)
 
 # continuous decoding
 - 多条请求合并成一个批次推理。

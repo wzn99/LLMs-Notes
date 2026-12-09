@@ -1,8 +1,8 @@
 https://www.bilibili.com/video/BV1LM4m127wn/?spm_id_from=333.1245.top_right_bar_window_history.content.click
 # 困惑度 Perplexity PPL
-![](../2.2%20Training/images/Pasted%20image%2020250519195228.png)
+![](../2%20Training/images/Pasted%20image%2020250519195228.png)
 直接连乘容易下溢，因此化为：
-![](../2.2%20Training/images/Pasted%20image%2020250519195442.png)
+![](../2%20Training/images/Pasted%20image%2020250519195442.png)
 
 缺点：只能反映模型的输出是否类似于测试文本，难以准确反映模型性能。
 # 人工测评
@@ -14,7 +14,7 @@ https://www.bilibili.com/video/BV1LM4m127wn/?spm_id_from=333.1245.top_right_bar_
 也可以根据项目可以定制自己的测试集。(固定答案或者选择题)
 可以通过程序解析，给出模型评价。
 一下介绍各家LLM常用的benchmark。
-![](../2.2%20Training/images/Pasted%20image%2020250519200857.png)
+![](../2%20Training/images/Pasted%20image%2020250519200857.png)
 ## MMLU
 Massive Multitask Language Understanding
 包含人文、社会科学、自然科学等57种任务。

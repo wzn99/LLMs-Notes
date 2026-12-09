@@ -24,7 +24,7 @@
 - 使用 DP×TP×PP 使 batch 大而不爆显存
 这是**最有效**的方法。
 ## **2. FlashAttention / FlashDecoding（attention 从 memory-bound → compute-bound）**
-[[../2.4 Infra/FlashAttention|FlashAttention]]
+[[../4 Infra/FlashAttention|FlashAttention]]
 Flash attn 是 MFU 的神器。
 在长序列训练中：
 - 你从 MFU 8–12%
