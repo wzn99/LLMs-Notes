@@ -1,6 +1,6 @@
 ![](../images/Pasted%20image%2020250401222919.png)
 # CNN
-[[../0 LLM_Inbox/课程/0_李宏毅机器学习课程/4_CNN|4_CNN]]
+[[../0 LLM_Inbox/课程/李宏毅机器学习课程/4_CNN|4_CNN]]
 - Notation：
 	 - n-序列长度
 	 - d-channel数（处理文本时，把向量维度作为channel数）
@@ -13,7 +13,7 @@
 	- 指两个相距n的信息，什么时候可以传递到一起
 	- 卷积操作降低了输入的大小，把序列中两个点距离拉近了k，因此需要卷积n/k次
 # RNN
-[[../0 LLM_Inbox/课程/0_李宏毅机器学习课程/5.3_RNN|5.3_RNN]]
+[[../0 LLM_Inbox/课程/李宏毅机器学习课程/5.3_RNN|5.3_RNN]]
 - Notation：
 	- n-序列长度
 	- d-隐藏层的维度
@@ -26,7 +26,7 @@
 - 最长路径：
 	- 首尾的token在处理逻辑上有n的距离
 ## Self-Attention
-[[../0 LLM_Inbox/课程/0_李宏毅机器学习课程/5.2_Self-Attention|5.2_Self-Attention]]
+[[../0 LLM_Inbox/课程/李宏毅机器学习课程/5.2_Self-Attention|5.2_Self-Attention]]
 - Notation：
 	- n-序列长度
 	- d-embedding维度

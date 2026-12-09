@@ -1,5 +1,5 @@
 
-[[../0 LLM_Inbox/课程/0_李宏毅机器学习课程/1_Optimizer|1_Optimizer]]：
+[[../0 LLM_Inbox/课程/李宏毅机器学习课程/1_Optimizer|1_Optimizer]]：
 
 [[../2.5 Papers & Reports/12 RL工作的共识与差异]]：
 

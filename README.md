@@ -141,32 +141,6 @@
 ### 课程
 
 <details>
-<summary>0_李宏毅机器学习课程（10 篇）</summary>
-
-- [1_Optimizer](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/1_Optimizer.md)
-- [2_Classifier From Generative to DL](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/2_Classifier%20From%20Generative%20to%20DL.md)
-- [3_Training Method Framework](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/3_Training%20Method%20Framework.md)
-- [4_CNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/4_CNN.md)
-- [5.1_Word Embedding](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.1_Word%20Embedding.md)
-- [5.2_Self-Attention](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.2_Self-Attention.md)
-- [5.3_RNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.3_RNN.md)
-- [5.4_GNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.4_GNN.md)
-- [6_Transformer](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/6_Transformer.md)
-- [7_BERT](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/0_%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/7_BERT.md)
-
-</details>
-
-<details>
-<summary>CS336-Language Modeling from Scratch（4 篇）</summary>
-
-- [1 - Overview, tokenization](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/1%20-%20Overview%2C%20tokenization.md)
-- [2 - Pytorch, Resource Accounting](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%20-%20Pytorch%2C%20Resource%20Accounting.md)
-- [2补充 - backwards的Flops计算](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%E8%A1%A5%E5%85%85%20-%20backwards%E7%9A%84Flops%E8%AE%A1%E7%AE%97.md)
-- [3 - Architectures, hyperparameters](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/3%20-%20Architectures%2C%20hyperparameters.md)
-
-</details>
-
-<details>
 <summary>统计学习方法（10 篇）</summary>
 
 - [第1章 监督学习](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC1%E7%AB%A0%20%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0.md)
@@ -179,6 +153,32 @@
 - [第8章 提升方法](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC8%E7%AB%A0%20%E6%8F%90%E5%8D%87%E6%96%B9%E6%B3%95.md)
 - [第9章 EM算法及其推广](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC9%E7%AB%A0%20EM%E7%AE%97%E6%B3%95%E5%8F%8A%E5%85%B6%E6%8E%A8%E5%B9%BF.md)
 - [第10章 隐马尔可夫模型](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95/%E7%AC%AC10%E7%AB%A0%20%E9%9A%90%E9%A9%AC%E5%B0%94%E5%8F%AF%E5%A4%AB%E6%A8%A1%E5%9E%8B.md)
+
+</details>
+
+<details>
+<summary>李宏毅机器学习课程（10 篇）</summary>
+
+- [1_Optimizer](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/1_Optimizer.md)
+- [2_Classifier From Generative to DL](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/2_Classifier%20From%20Generative%20to%20DL.md)
+- [3_Training Method Framework](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/3_Training%20Method%20Framework.md)
+- [4_CNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/4_CNN.md)
+- [5.1_Word Embedding](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.1_Word%20Embedding.md)
+- [5.2_Self-Attention](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.2_Self-Attention.md)
+- [5.3_RNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.3_RNN.md)
+- [5.4_GNN](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/5.4_GNN.md)
+- [6_Transformer](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/6_Transformer.md)
+- [7_BERT](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/%E6%9D%8E%E5%AE%8F%E6%AF%85%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AF%BE%E7%A8%8B/7_BERT.md)
+
+</details>
+
+<details>
+<summary>CS336-Language Modeling from Scratch（4 篇）</summary>
+
+- [1 - Overview, tokenization](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/1%20-%20Overview%2C%20tokenization.md)
+- [2 - Pytorch, Resource Accounting](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%20-%20Pytorch%2C%20Resource%20Accounting.md)
+- [2补充 - backwards的Flops计算](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/2%E8%A1%A5%E5%85%85%20-%20backwards%E7%9A%84Flops%E8%AE%A1%E7%AE%97.md)
+- [3 - Architectures, hyperparameters](0%20LLM_Inbox/%E8%AF%BE%E7%A8%8B/CS336-Language%20Modeling%20from%20Scratch/3%20-%20Architectures%2C%20hyperparameters.md)
 
 </details>
 
